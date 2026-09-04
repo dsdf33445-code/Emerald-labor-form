@@ -106,7 +106,7 @@
             <select id="declareCategory" name="declareCategory" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500 bg-white">
               <option value="9A">9A 執行業務所得</option>
               <option value="9B">9B 稿費/版稅</option>
-              <option value="50">50 薪資所得</option>
+              <option value="50">50 薪 ঘন所得</option>
               <option value="92">92 其他所得</option>
             </select>
           </div>
@@ -202,7 +202,7 @@
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700">帳號</label>
-              <input type="text" name="accountNumber" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
+              <input type="text" id="accountNumberInput" name="accountNumber" placeholder="僅限輸入數字" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
             </div>
           </div>
         </div>
@@ -215,7 +215,7 @@
           
           <!-- 身分證正面 -->
           <div class="space-y-2">
-            <label class="block text-sm font-medium text-gray-700">身分證正面</label>
+            <label class="block text-sm font-medium text-gray-700">身分證正面 <span class="text-red-500">*</span></label>
             <div id="idFrontBox" class="relative w-full h-48 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer group" onclick="document.getElementById('idFront').click()">
               <div id="idFrontPlaceholder" class="text-center text-gray-500 pointer-events-none">
                 <svg class="mx-auto h-8 w-8 mb-2 text-gray-400 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
@@ -231,7 +231,7 @@
           
           <!-- 身分證反面 -->
           <div class="space-y-2">
-            <label class="block text-sm font-medium text-gray-700">身分證反面</label>
+            <label class="block text-sm font-medium text-gray-700">身分證反面 <span class="text-red-500">*</span></label>
             <div id="idBackBox" class="relative w-full h-48 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer group" onclick="document.getElementById('idBack').click()">
               <div id="idBackPlaceholder" class="text-center text-gray-500 pointer-events-none">
                 <svg class="mx-auto h-8 w-8 mb-2 text-gray-400 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
@@ -245,9 +245,9 @@
             <input type="file" id="idBack" name="idBack" accept="image/*" class="hidden" />
           </div>
 
-          <!-- 領款人簽名 (點擊開啟手寫板) -->
+          <!-- 領款人簽名 -->
           <div class="space-y-2">
-            <label class="block text-sm font-medium text-gray-700">領款人簽名</label>
+            <label class="block text-sm font-medium text-gray-700">領款人簽名 <span class="text-red-500">*</span></label>
             <div id="signatureBox" class="relative w-full h-48 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer group" onclick="document.getElementById('openSignaturePadBtn').click()">
               <div id="signaturePlaceholder" class="text-center text-gray-500 pointer-events-none">
                 <svg class="mx-auto h-8 w-8 mb-2 text-gray-400 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
@@ -264,7 +264,7 @@
 
           <!-- 動態出現的工會證明 -->
           <div id="unionProofContainer" class="hidden space-y-2 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
-            <label class="block text-sm font-bold text-emerald-800">投保職業工會證明 <span class="text-xs font-normal text-emerald-600">(已勾選免扣，請上傳)</span></label>
+            <label class="block text-sm font-bold text-emerald-800">投保職業工會證明 <span class="text-red-500">*</span> <span class="text-xs font-normal text-emerald-600">(已勾選免扣，請上傳)</span></label>
             <div id="unionProofBox" class="relative w-full h-48 border-2 border-dashed border-emerald-300 rounded-lg bg-white flex flex-col items-center justify-center hover:bg-emerald-50 transition-colors cursor-pointer group" onclick="document.getElementById('unionProof').click()">
               <div id="unionProofPlaceholder" class="text-center text-emerald-600 pointer-events-none">
                 <svg class="mx-auto h-8 w-8 mb-2 opacity-70 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
@@ -311,7 +311,7 @@
 
   <!-- 成功送出與下載提醒 Modal 視窗 -->
   <div id="submitSuccessModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
-    <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl flex flex-col text-center">
+    <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl flex flex-col text-center" id="successModalBody">
       <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
       </div>
@@ -324,7 +324,7 @@
       <div class="grid grid-cols-2 gap-3">
         <button type="button" id="downloadImgBtn" class="w-full px-4 py-3 bg-emerald-600 text-white font-bold rounded-md hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1 shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-          <span>下載圖片</span>
+          <span>產生圖片</span>
         </button>
         <button type="button" id="closeSuccessModalBtn" class="w-full px-4 py-3 bg-gray-100 text-gray-700 font-bold rounded-md hover:bg-gray-200 transition-colors shadow-sm">
           關閉視窗
@@ -333,14 +333,13 @@
     </div>
   </div>
 
-  <!-- 專門用於截圖下載的隱藏版面 (加寬排版，增加 padding 以免字貼線，並強制不換行) -->
+  <!-- 專門用於截圖下載的隱藏版面 -->
   <div id="printTemplate" class="hidden absolute top-0 left-0 w-[1000px] z-[-9999] bg-white p-8 text-black font-sans box-border">
     <div class="text-center mb-4">
       <h1 class="text-2xl font-bold tracking-widest">綠寶石影藝有限公司</h1>
       <h2 class="text-xl font-bold tracking-widest mt-1">勞務報酬單</h2>
     </div>
 
-    <!-- 給付單位 -->
     <div class="font-bold text-lg mb-1">給付單位</div>
     <table class="w-full border-collapse border-2 border-black mb-4 text-sm">
       <tr>
@@ -355,7 +354,6 @@
       </tr>
     </table>
 
-    <!-- 所得人資料 -->
     <div class="font-bold text-lg mb-1">所得人資料</div>
     <table class="w-full border-collapse border-2 border-black mb-4 text-sm">
       <tr>
@@ -394,7 +392,6 @@
       </tr>
     </table>
 
-    <!-- 給付金額試算與簽名 -->
     <table class="w-full border-collapse border-2 border-black mb-4 text-sm">
       <tr>
         <td class="border border-black p-0 align-top w-1/2">
@@ -415,7 +412,6 @@
       </tr>
     </table>
 
-    <!-- 領款資訊 -->
     <div class="font-bold text-lg mb-1">領款資訊</div>
     <table class="w-full border-collapse border-2 border-black mb-4 text-sm">
       <tr>
@@ -432,7 +428,6 @@
       </tr>
     </table>
 
-    <!-- 影像附件區 -->
     <div id="pt-image-container" class="flex gap-4 h-56 mt-4">
       <div class="flex-1 border border-black p-2 flex flex-col items-center justify-center relative bg-gray-50">
         <span class="absolute top-1 left-2 text-sm font-bold text-gray-500 z-10">身分證影本正面</span>
@@ -448,7 +443,6 @@
       </div>
     </div>
 
-    <!-- 備註 -->
     <div class="text-xs text-gray-600 mt-4 leading-relaxed font-bold">
       ※給付後，請傳給事務所申報扣繳，以免受罰。<br>
       115年度門檻：執行業務/稿費扣繳10% $20,010；薪資扣繳5% $90,501；二代健保 2.11% $20,000 (薪資為$29,500)。
@@ -456,7 +450,6 @@
   </div>
 
   <script>
-    // --- 0. 民國年出生年月日連動下拉選單 ---
     const birthYear = document.getElementById('birthYear');
     const birthMonth = document.getElementById('birthMonth');
     const birthDay = document.getElementById('birthDay');
@@ -465,16 +458,13 @@
     const currentRocYear = new Date().getFullYear() - 1911;
     for (let i = currentRocYear; i >= 30; i--) {
       const option = document.createElement('option');
-      option.value = i;
-      option.textContent = `民國 ${i} 年`;
+      option.value = i; option.textContent = `民國 ${i} 年`;
       birthYear.appendChild(option);
     }
-
     for (let i = 1; i <= 12; i++) {
       const option = document.createElement('option');
       const m = i.toString().padStart(2, '0');
-      option.value = m;
-      option.textContent = `${m} 月`;
+      option.value = m; option.textContent = `${m} 月`;
       birthMonth.appendChild(option);
     }
 
@@ -488,8 +478,7 @@
       for (let i = 1; i <= daysInMonth; i++) {
         const option = document.createElement('option');
         const d = i.toString().padStart(2, '0');
-        option.value = d;
-        option.textContent = `${d} 日`;
+        option.value = d; option.textContent = `${d} 日`;
         birthDay.appendChild(option);
       }
     }
@@ -497,21 +486,17 @@
     function updateHiddenBirthDate() {
       if (birthYear.value && birthMonth.value && birthDay.value) {
         birthDateHidden.value = `${birthYear.value}/${birthMonth.value}/${birthDay.value}`;
-      } else {
-        birthDateHidden.value = '';
-      }
+      } else { birthDateHidden.value = ''; }
     }
-
     birthYear.addEventListener('change', () => { updateDays(); updateHiddenBirthDate(); });
     birthMonth.addEventListener('change', () => { updateDays(); updateHiddenBirthDate(); });
     birthDay.addEventListener('change', updateHiddenBirthDate);
 
-
-    // --- 1. 防呆邏輯與自動補全 ---
     const payeeIdInput = document.getElementById('payeeId');
     const phoneInput = document.getElementById('phone');
     const emailInput = document.getElementById('emailInput');
     const bankNameInput = document.getElementById('bankNameInput');
+    const accountNumberInput = document.getElementById('accountNumberInput');
     const nationalitySelect = document.getElementById('nationalitySelect');
 
     const bankDictionary = {
@@ -521,7 +506,6 @@
       "808": "玉山銀行", "812": "台新銀行", "822": "中國信託"
     };
 
-    // 身分證防呆邏輯
     payeeIdInput.addEventListener('input', function() {
       let val = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (nationalitySelect.value === '本國人') {
@@ -533,34 +517,26 @@
       this.value = val;
     });
 
-    nationalitySelect.addEventListener('change', function() {
-      payeeIdInput.dispatchEvent(new Event('input'));
-    });
-
-    phoneInput.addEventListener('input', function() {
-      this.value = this.value.replace(/[^0-9]/g, '');
-    });
-
-    emailInput.addEventListener('input', function() {
-      this.value = this.value.replace(/[^a-zA-Z0-9@.\-_]/g, '');
-    });
-
+    nationalitySelect.addEventListener('change', function() { payeeIdInput.dispatchEvent(new Event('input')); });
+    phoneInput.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
+    
+    // 帳號欄位僅限數字防呆
+    accountNumberInput.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
+    
+    emailInput.addEventListener('input', function() { this.value = this.value.replace(/[^a-zA-Z0-9@.\-_]/g, ''); });
+    
     bankNameInput.addEventListener('input', function(e) {
       if (e.inputType && e.inputType.startsWith('delete')) return;
       const code = this.value.trim();
-      if (code.length === 3 && bankDictionary[code]) {
-        setTimeout(() => { this.value = `${code} ${bankDictionary[code]}`; }, 10);
-      }
+      if (code.length === 3 && bankDictionary[code]) { setTimeout(() => { this.value = `${code} ${bankDictionary[code]}`; }, 10); }
     });
 
-    // --- 2. 虛線格子點擊上傳與預覽 ---
     const laborUnionCheck = document.getElementById('laborUnionCheck');
     const unionProofContainer = document.getElementById('unionProofContainer');
 
     laborUnionCheck.addEventListener('change', function(e) {
-      if (e.target.checked) {
-        unionProofContainer.classList.remove('hidden');
-      } else {
+      if (e.target.checked) { unionProofContainer.classList.remove('hidden'); } 
+      else {
         unionProofContainer.classList.add('hidden');
         document.getElementById('unionProof').value = '';
         document.getElementById('clearUnionProof').click(); 
@@ -580,11 +556,9 @@
           const reader = new FileReader();
           reader.onload = function(e) {
             previewEl.src = e.target.result;
-            previewEl.classList.remove('hidden');
-            placeholderEl.classList.add('hidden');
+            previewEl.classList.remove('hidden'); placeholderEl.classList.add('hidden');
             clearBtnEl.classList.remove('hidden');
-            boxEl.classList.remove('border-dashed', 'bg-gray-50');
-            boxEl.classList.add('border-solid', 'border-emerald-400', 'bg-white');
+            boxEl.classList.remove('border-dashed', 'bg-gray-50'); boxEl.classList.add('border-solid', 'border-emerald-400', 'bg-white');
           }
           reader.readAsDataURL(this.files[0]);
         }
@@ -594,7 +568,6 @@
     setupImageUpload('idBack', 'idBackBox', 'clearIdBack', 'idBackPreview', 'idBackPlaceholder');
     setupImageUpload('unionProof', 'unionProofBox', 'clearUnionProof', 'unionProofPreview', 'unionProofPlaceholder');
 
-    // --- 3. 金額試算邏輯 ---
     const totalAmountInput = document.getElementById('totalAmount');
     const declareCategorySelect = document.getElementById('declareCategory');
     const displayTotal = document.getElementById('displayTotal');
@@ -634,24 +607,19 @@
     totalAmountInput.addEventListener('input', calculateAmount);
     declareCategorySelect.addEventListener('change', calculateAmount);
 
-    // --- 4. 付款方式切換 ---
     const paymentRadios = document.querySelectorAll('.payment-radio');
     const bankDetails = document.getElementById('bankDetails');
     const otherPaymentDetails = document.getElementById('otherPaymentDetails');
 
     paymentRadios.forEach(radio => {
       radio.addEventListener('change', function(e) {
-        if (e.target.value === '匯款') {
-          bankDetails.classList.remove('hidden'); bankDetails.classList.add('grid');
-        } else {
-          bankDetails.classList.add('hidden'); bankDetails.classList.remove('grid');
-        }
+        if (e.target.value === '匯款') { bankDetails.classList.remove('hidden'); bankDetails.classList.add('grid'); } 
+        else { bankDetails.classList.add('hidden'); bankDetails.classList.remove('grid'); }
         if (e.target.value === '其他') otherPaymentDetails.classList.remove('hidden');
         else otherPaymentDetails.classList.add('hidden');
       });
     });
 
-    // --- 5. 手寫簽名板 (Canvas) ---
     const signatureModal = document.getElementById('signatureModal');
     const canvas = document.getElementById('signatureCanvas');
     const ctx = canvas.getContext('2d');
@@ -669,28 +637,24 @@
     document.getElementById('saveSignatureBtn').addEventListener('click', () => {
       const dataURL = canvas.toDataURL('image/png');
       document.getElementById('signatureBase64').value = dataURL;
-      
       document.getElementById('signaturePreview').src = dataURL;
       document.getElementById('signaturePreview').classList.remove('hidden');
       document.getElementById('deleteSignatureBtn').classList.remove('hidden');
       document.getElementById('signaturePlaceholder').classList.add('hidden');
       document.getElementById('signatureBox').classList.remove('border-dashed', 'bg-gray-50');
       document.getElementById('signatureBox').classList.add('border-solid', 'border-emerald-400', 'bg-white');
-      
       signatureModal.classList.add('hidden');
     });
 
     document.getElementById('deleteSignatureBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       document.getElementById('signatureBase64').value = '';
-      
       document.getElementById('signaturePreview').src = '';
       document.getElementById('signaturePreview').classList.add('hidden');
       document.getElementById('deleteSignatureBtn').classList.add('hidden');
       document.getElementById('signaturePlaceholder').classList.remove('hidden');
       document.getElementById('signatureBox').classList.add('border-dashed', 'bg-gray-50');
       document.getElementById('signatureBox').classList.remove('border-solid', 'border-emerald-400', 'bg-white');
-      
       ctx.clearRect(0, 0, canvas.width, canvas.height); 
     });
 
@@ -704,17 +668,21 @@
     canvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPointerPos(e).x, getPointerPos(e).y); }, { passive: false });
     canvas.addEventListener('touchmove', e => { if (!isDrawing) return; e.preventDefault(); ctx.lineTo(getPointerPos(e).x, getPointerPos(e).y); ctx.stroke(); }, { passive: false });
 
-    // --- 6. 表單送出與截圖列印邏輯 ---
     const successModal = document.getElementById('submitSuccessModal');
     
     document.getElementById('laborForm').addEventListener('submit', function(e) {
       e.preventDefault(); 
-      if (!birthYear.value || !birthMonth.value || !birthDay.value) { alert("請完整選擇出生年月日！"); return; }
       
-      // 送出前強制驗證身分證字號長度 (本國人必須 10 碼)
-      if (nationalitySelect.value === '本國人' && payeeIdInput.value.length !== 10) {
-        alert("本國人身分證字號必須完整填寫 10 碼！");
-        return;
+      // 1. 基本邏輯防呆
+      if (!birthYear.value || !birthMonth.value || !birthDay.value) { alert("請完整選擇出生年月日！"); return; }
+      if (nationalitySelect.value === '本國人' && payeeIdInput.value.length !== 10) { alert("本國人身分證字號必須完整填寫 10 碼！"); return; }
+      
+      // 2. 必填附件防呆攔截
+      if (!document.getElementById('idFront').files.length) { alert("請上傳「身分證正面」影像！"); return; }
+      if (!document.getElementById('idBack').files.length) { alert("請上傳「身分證反面」影像！"); return; }
+      if (!document.getElementById('signatureBase64').value) { alert("請完成「領款人簽名」！"); return; }
+      if (laborUnionCheck.checked && !document.getElementById('unionProof').files.length) { 
+        alert("已勾選免扣二代健保，請上傳「投保職業工會證明」！"); return; 
       }
       
       successModal.classList.remove('hidden');
@@ -730,9 +698,9 @@
 
     const downloadImgBtn = document.getElementById('downloadImgBtn');
     const printTemplate = document.getElementById('printTemplate');
+    const successModalBody = document.getElementById('successModalBody');
 
     downloadImgBtn.addEventListener('click', () => {
-      // 1. 映射文字欄位
       const pName = document.querySelector('input[name="payeeName"]').value;
       const pTask = document.querySelector('input[name="taskContent"]').value;
       
@@ -747,14 +715,12 @@
       const sel = document.getElementById('declareCategory');
       document.getElementById('pt-declareCategory').textContent = sel.options[sel.selectedIndex].text;
       document.getElementById('pt-businessCategory').textContent = document.querySelector('input[name="businessCategory"]').value || '無';
-      
       document.getElementById('pt-taskContent').textContent = pTask;
       
       const sDate = document.querySelector('input[name="taskStartDate"]').value;
       const eDate = document.querySelector('input[name="taskEndDate"]').value;
       document.getElementById('pt-taskPeriod').textContent = (sDate ? formatTWDate(sDate) : '') + ' ~ ' + (eDate ? formatTWDate(eDate) : '');
 
-      // 2. 映射金額
       document.getElementById('pt-totalAmount').textContent = (document.getElementById('totalAmount').value || '0') + ' 元';
       document.getElementById('pt-taxAmount').textContent = document.getElementById('taxAmountDisplay').textContent.replace('- NT$ ', '') + ' 元';
       
@@ -767,23 +733,18 @@
       }
       document.getElementById('pt-netAmount').textContent = document.getElementById('netAmountDisplay').textContent.replace('NT$ ', '') + ' 元';
 
-      // 3. 映射付款方式
       const pm = document.querySelector('input[name="paymentMethod"]:checked').value;
       const otherNote = document.querySelector('input[name="otherPaymentNote"]').value;
       let pmStr = '';
       ['現金', '匯款', '其他'].forEach(opt => {
-        if (pm === opt) {
-          pmStr += `☑ ${opt} ` + (opt === '其他' && otherNote ? `(${otherNote}) ` : '');
-        } else {
-          pmStr += `☐ ${opt} `;
-        }
+        if (pm === opt) pmStr += `☑ ${opt} ` + (opt === '其他' && otherNote ? `(${otherNote}) ` : '');
+        else pmStr += `☐ ${opt} `;
       });
       document.getElementById('pt-paymentMethod').textContent = pmStr;
       document.getElementById('pt-bankName').textContent = document.getElementById('bankNameInput').value;
       document.getElementById('pt-accountName').textContent = document.querySelector('input[name="accountName"]').value;
       document.getElementById('pt-accountNumber').textContent = document.querySelector('input[name="accountNumber"]').value;
 
-      // 4. 映射圖片
       const transferImg = (srcId, targetId) => {
         const src = document.getElementById(srcId);
         const tgt = document.getElementById(targetId);
@@ -798,31 +759,42 @@
       if (laborUnionCheck.checked) document.getElementById('pt-unionProofBox').classList.remove('hidden');
       else document.getElementById('pt-unionProofBox').classList.add('hidden');
 
-      // 5. 執行截圖
       const originalText = downloadImgBtn.innerHTML;
       downloadImgBtn.innerHTML = '處理中...';
       downloadImgBtn.disabled = true;
+
       printTemplate.classList.remove('hidden');
 
-      html2canvas(printTemplate, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
-        const link = document.createElement('a');
-        
-        // 檔名設定為「勞務內容_姓名」
-        const dlFileName = `${pTask || '勞務內容'}_${pName || '姓名'}.png`;
-        link.download = dlFileName;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        
-        printTemplate.classList.add('hidden');
-        downloadImgBtn.innerHTML = originalText;
-        downloadImgBtn.disabled = false;
-      }).catch(err => {
-        console.error("圖片產生失敗:", err);
-        alert("產生圖片發生錯誤，請稍後再試！");
-        printTemplate.classList.add('hidden');
-        downloadImgBtn.innerHTML = originalText;
-        downloadImgBtn.disabled = false;
-      });
+      setTimeout(() => {
+        html2canvas(printTemplate, { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 1000 }).then(canvas => {
+          const dataUrl = canvas.toDataURL('image/png');
+          const dlFileName = `${pTask || '勞務內容'}_${pName || '姓名'}.png`;
+          
+          const link = document.createElement('a');
+          link.download = dlFileName;
+          link.href = dataUrl;
+          link.click();
+          
+          successModalBody.innerHTML = `
+            <h3 class="text-xl font-bold text-gray-800 mb-2">✅ 報表產生成功</h3>
+            <p class="text-sm text-red-600 font-bold mb-4">請「長按」或「點擊右鍵」下方圖片進行儲存</p>
+            <div class="overflow-auto max-h-[60vh] border-2 border-emerald-500 rounded-lg">
+              <img src="${dataUrl}" class="w-full h-auto" alt="勞務報酬單">
+            </div>
+            <button type="button" onclick="location.reload()" class="mt-4 w-full px-4 py-3 bg-gray-100 text-gray-700 font-bold rounded-md hover:bg-gray-200 transition-colors shadow-sm">
+              完成並重新填寫
+            </button>
+          `;
+          
+          printTemplate.classList.add('hidden');
+        }).catch(err => {
+          console.error("圖片產生失敗:", err);
+          alert("產生圖片發生錯誤，請稍後再試！");
+          printTemplate.classList.add('hidden');
+          downloadImgBtn.innerHTML = originalText;
+          downloadImgBtn.disabled = false;
+        });
+      }, 300);
     });
   </script>
 </body>
