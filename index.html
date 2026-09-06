@@ -402,9 +402,10 @@
     const app = initializeApp(firebaseConfig);
     
     // 【修正點 2】改用 ReCaptchaEnterpriseProvider 初始化 App Check
+    // 【修正】這裡必須填寫「網站金鑰」，結尾是 HhAx
     const appCheck = initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider('6LfbG6wtAAAAALZ7536VtM6c2b3zgr0NSSeYGuid'),
-      isTokenAutoRefreshEnabled: true
+    provider: new ReCaptchaEnterpriseProvider('6LfbG6wtAAAAAFz54Z8ifYeNJYnPL-jno-Y-HhAx'),
+    isTokenAutoRefreshEnabled: true
     });
 
     const db = getFirestore(app);// 

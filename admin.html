@@ -120,25 +120,33 @@
     </div>
   </div>
 
-  <script type="module">
+<script type="module">
     // ==========================================
-    // Firebase 初始化設定 (請替換為你的金鑰)
+    // Firebase 初始化設定 (加入 App Check 防護)
     // ==========================================
     const firebaseConfig = {
-    apiKey: "AIzaSyCGR_uUSDh5ZoEIMeRXe0fTAN7yz6H_W_g",
-    authDomain: "emerald-labor-form.firebaseapp.com",
-    projectId: "emerald-labor-form",
-    storageBucket: "emerald-labor-form.firebasestorage.app",
-    messagingSenderId: "197472404635",
-    appId: "1:197472404635:web:bd7a1482bfede4c0f4323e",
-    measurementId: "G-6VLPHQ0GRL"
+      apiKey: "AIzaSyCGR_uUSDh5ZoEIMeRXe0fTAN7yz6H_W_g",
+      authDomain: "emerald-labor-form.firebaseapp.com",
+      projectId: "emerald-labor-form",
+      storageBucket: "emerald-labor-form.firebasestorage.app",
+      messagingSenderId: "197472404635",
+      appId: "1:197472404635:web:bd7a1482bfede4c0f4323e",
+      measurementId: "G-6VLPHQ0GRL"
     };
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check.js";
     import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, collection, getDocs, query, orderBy, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const app = initializeApp(firebaseConfig);
+    
+    // 【修正】使用正確的前端網站金鑰
+    const appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider('6LfbG6wtAAAAAFz54Z8ifYeNJYnPL-jno-Y-HhAx'),
+      isTokenAutoRefreshEnabled: true
+    });
+
     const auth = getAuth(app);
     const db = getFirestore(app);
 
