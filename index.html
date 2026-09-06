@@ -381,9 +381,9 @@
     </div>
   </div>
 
-  <script type="module">
-       ==========================================
-    // Firebase 初始化設定 (加入 App Check 防護)
+ <script type="module">
+    // ==========================================
+    // Firebase 初始化設定
     // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyCGR_uUSDh5ZoEIMeRXe0fTAN7yz6H_W_g",
@@ -395,397 +395,435 @@
     };
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    // 【修正點 1】改為匯入 ReCaptchaEnterpriseProvider
     import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check.js";
     import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const app = initializeApp(firebaseConfig);
-    
-    // 【修正點 2】改用 ReCaptchaEnterpriseProvider 初始化 App Check
     const appCheck = initializeAppCheck(app, {
       provider: new ReCaptchaEnterpriseProvider('6LfRCqwtAAAAAEAVAW5qDmZuCHE2TIxGVEs-qOGP'),
       isTokenAutoRefreshEnabled: true
     });
-
     const db = getFirestore(app);
 
     // ==========================================
-    // 原有前端表單與防呆邏輯
+    // 確保 DOM 載入後才執行互動邏輯
     // ==========================================
-    const birthYear = document.getElementById('birthYear');
-    const birthMonth = document.getElementById('birthMonth');
-    const birthDay = document.getElementById('birthDay');
-    const birthDateHidden = document.getElementById('birthDateHidden');
+    document.addEventListener("DOMContentLoaded", () => {
+      
+      // --- 1. 出生年月日下拉選單邏輯 ---
+      const birthYear = document.getElementById('birthYear');
+      const birthMonth = document.getElementById('birthMonth');
+      const birthDay = document.getElementById('birthDay');
+      const birthDateHidden = document.getElementById('birthDateHidden');
 
-    const currentRocYear = new Date().getFullYear() - 1911;
-    for (let i = currentRocYear; i >= 30; i--) {
-      const option = document.createElement('option');
-      option.value = i; option.textContent = `民國 ${i} 年`;
-      birthYear.appendChild(option);
-    }
-    for (let i = 1; i <= 12; i++) {
-      const option = document.createElement('option');
-      const m = i.toString().padStart(2, '0');
-      option.value = m; option.textContent = `${m} 月`;
-      birthMonth.appendChild(option);
-    }
-
-    function updateDays() {
-      const y = parseInt(birthYear.value);
-      const m = parseInt(birthMonth.value);
-      birthDay.innerHTML = '<option value="">日</option>';
-      if (!y || !m) return;
-      const gregorianYear = y + 1911;
-      const daysInMonth = new Date(gregorianYear, m, 0).getDate();
-      for (let i = 1; i <= daysInMonth; i++) {
+      // 產生年份 (民國)
+      const currentRocYear = new Date().getFullYear() - 1911;
+      for (let i = currentRocYear; i >= 30; i--) {
         const option = document.createElement('option');
-        const d = i.toString().padStart(2, '0');
-        option.value = d; option.textContent = `${d} 日`;
-        birthDay.appendChild(option);
+        option.value = i; 
+        option.textContent = `民國 ${i} 年`;
+        birthYear.appendChild(option);
       }
-    }
-
-    function updateHiddenBirthDate() {
-      if (birthYear.value && birthMonth.value && birthDay.value) {
-        birthDateHidden.value = `${birthYear.value}/${birthMonth.value}/${birthDay.value}`;
-      } else { birthDateHidden.value = ''; }
-    }
-    birthYear.addEventListener('change', () => { updateDays(); updateHiddenBirthDate(); });
-    birthMonth.addEventListener('change', () => { updateDays(); updateHiddenBirthDate(); });
-    birthDay.addEventListener('change', updateHiddenBirthDate);
-
-    const payeeIdInput = document.getElementById('payeeId');
-    const phoneInput = document.getElementById('phone');
-    const emailInput = document.getElementById('emailInput');
-    const bankNameInput = document.getElementById('bankNameInput');
-    const accountNumberInput = document.getElementById('accountNumberInput');
-    const nationalitySelect = document.getElementById('nationalitySelect');
-
-    const bankDictionary = {
-      "004": "臺灣銀行", "005": "土地銀行", "006": "合作金庫", "007": "第一銀行",
-      "008": "華南銀行", "009": "彰化銀行", "011": "上海商銀", "012": "台北富邦",
-      "013": "國泰世華", "016": "高雄銀行", "017": "兆豐銀行", "021": "花旗銀行",
-      "039": "澳盛銀行", "040": "中華開發", "050": "臺灣企銀", "052": "渣打商銀",
-      "053": "台中商銀", "054": "京城銀行", "081": "匯豐銀行", "700": "中華郵政",
-      "803": "聯邦銀行", "805": "遠東銀行", "806": "元大銀行", "807": "永豐銀行",
-      "808": "玉山銀行", "809": "凱基銀行", "810": "星展銀行", "812": "台新銀行",
-      "814": "大眾銀行", "815": "日盛銀行", "816": "安泰銀行", "822": "中國信託"
-    };
-
-    payeeIdInput.addEventListener('input', function() {
-      let val = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (nationalitySelect.value === '本國人') {
-        if (val.length > 0 && !/^[A-Z]/.test(val)) val = val.replace(/^[^A-Z]+/, '');
-        if (val.length > 10) val = val.substring(0, 10);
-      }
-      this.value = val;
-    });
-
-    nationalitySelect.addEventListener('change', function() { payeeIdInput.dispatchEvent(new Event('input')); });
-    phoneInput.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
-    accountNumberInput.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
-    emailInput.addEventListener('input', function() { this.value = this.value.replace(/[^a-zA-Z0-9@.\-_]/g, ''); });
-    
-    bankNameInput.addEventListener('input', function(e) {
-      if (e.inputType && e.inputType.startsWith('delete')) return;
-      const code = this.value.trim();
-      if (code.length === 3 && bankDictionary[code]) { setTimeout(() => { this.value = `${code} ${bankDictionary[code]}`; }, 10); }
-    });
-
-    const laborUnionCheck = document.getElementById('laborUnionCheck');
-    const unionProofContainer = document.getElementById('unionProofContainer');
-
-    laborUnionCheck.addEventListener('change', function(e) {
-      if (e.target.checked) { unionProofContainer.classList.remove('hidden'); } 
-      else {
-        unionProofContainer.classList.add('hidden');
-        document.getElementById('unionProof').value = '';
-        document.getElementById('clearUnionProof').click(); 
-      }
-      calculateAmount(); 
-    });
-
-    function setupImageUpload(inputId, boxId, clearBtnId, previewId, placeholderId) {
-      const inputEl = document.getElementById(inputId);
-      const boxEl = document.getElementById(boxId);
-      const clearBtnEl = document.getElementById(clearBtnId);
-      const previewEl = document.getElementById(previewId);
-      const placeholderEl = document.getElementById(placeholderId);
       
-      inputEl.addEventListener('change', function() {
-        if (this.files && this.files.length > 0 && this.files[0].type.startsWith('image/')) {
-          const reader = new FileReader();
-          reader.onload = function(e) {
-            previewEl.src = e.target.result;
-            previewEl.classList.remove('hidden'); placeholderEl.classList.add('hidden');
-            clearBtnEl.classList.remove('hidden');
-            boxEl.classList.remove('border-dashed', 'bg-gray-50'); boxEl.classList.add('border-solid', 'border-emerald-400', 'bg-white');
-          }
-          reader.readAsDataURL(this.files[0]);
+      // 產生月份
+      for (let i = 1; i <= 12; i++) {
+        const option = document.createElement('option');
+        const m = i.toString().padStart(2, '0');
+        option.value = m; 
+        option.textContent = `${m} 月`;
+        birthMonth.appendChild(option);
+      }
+
+      // 動態更新天數
+      function updateDays() {
+        const y = parseInt(birthYear.value);
+        const m = parseInt(birthMonth.value);
+        birthDay.innerHTML = '<option value="">日</option>';
+        if (!y || !m) return;
+        
+        const gregorianYear = y + 1911;
+        const daysInMonth = new Date(gregorianYear, m, 0).getDate();
+        for (let i = 1; i <= daysInMonth; i++) {
+          const option = document.createElement('option');
+          const d = i.toString().padStart(2, '0');
+          option.value = d; 
+          option.textContent = `${d} 日`;
+          birthDay.appendChild(option);
         }
-      });
-    }
-    setupImageUpload('idFront', 'idFrontBox', 'clearIdFront', 'idFrontPreview', 'idFrontPlaceholder');
-    setupImageUpload('idBack', 'idBackBox', 'clearIdBack', 'idBackPreview', 'idBackPlaceholder');
-    setupImageUpload('unionProof', 'unionProofBox', 'clearUnionProof', 'unionProofPreview', 'unionProofPlaceholder');
-
-    const totalAmountInput = document.getElementById('totalAmount');
-    const declareCategorySelect = document.getElementById('declareCategory');
-    const displayTotal = document.getElementById('displayTotal');
-    const taxAmountDisplay = document.getElementById('taxAmountDisplay');
-    const nhiAmountDisplay = document.getElementById('nhiAmountDisplay');
-    const netAmountDisplay = document.getElementById('netAmountDisplay');
-    
-    function calculateAmount() {
-      const amount = Number(totalAmountInput.value) || 0;
-      const category = declareCategorySelect.value;
-      const hasUnion = laborUnionCheck.checked;
-      let tax = 0, nhi = 0, taxRateStr = "0%";
-
-      if (category === '50') {
-        taxRateStr = "5%";
-        if (amount >= 90501) tax = Math.round(amount * 0.05);
-        if (amount >= 29500 && !hasUnion) nhi = Math.round(amount * 0.0211);
-      } else {
-        taxRateStr = "10%";
-        if (amount >= 20010) tax = Math.round(amount * 0.1);
-        if (amount >= 20000 && !hasUnion) nhi = Math.round(amount * 0.0211);
       }
 
-      displayTotal.textContent = `NT$ ${amount.toLocaleString()}`;
-      document.getElementById('taxLabel').textContent = `代扣所得稅 (${taxRateStr}):`;
-      taxAmountDisplay.textContent = `- NT$ ${tax.toLocaleString()}`;
-      
-      if (hasUnion) {
-        nhiAmountDisplay.textContent = `免扣 (已投保工會)`;
-        nhiAmountDisplay.classList.replace('text-red-400', 'text-emerald-400');
-      } else {
-        nhiAmountDisplay.textContent = `- NT$ ${nhi.toLocaleString()}`;
-        nhiAmountDisplay.classList.replace('text-emerald-400', 'text-red-400');
+      function updateHiddenBirthDate() {
+        if (birthYear.value && birthMonth.value && birthDay.value) {
+          birthDateHidden.value = `${birthYear.value}/${birthMonth.value}/${birthDay.value}`;
+        } else { 
+          birthDateHidden.value = ''; 
+        }
       }
-      netAmountDisplay.textContent = `NT$ ${(amount - tax - nhi).toLocaleString()}`;
-    }
-    totalAmountInput.addEventListener('input', calculateAmount);
-    declareCategorySelect.addEventListener('change', calculateAmount);
 
-    const paymentRadios = document.querySelectorAll('.payment-radio');
-    const bankDetails = document.getElementById('bankDetails');
-    const otherPaymentDetails = document.getElementById('otherPaymentDetails');
+      birthYear.addEventListener('change', () => { updateDays(); updateHiddenBirthDate(); });
+      birthMonth.addEventListener('change', () => { updateDays(); updateHiddenBirthDate(); });
+      birthDay.addEventListener('change', updateHiddenBirthDate);
 
-    paymentRadios.forEach(radio => {
-      radio.addEventListener('change', function(e) {
-        if (e.target.value === '匯款') { bankDetails.classList.remove('hidden'); bankDetails.classList.add('grid'); } 
-        else { bankDetails.classList.add('hidden'); bankDetails.classList.remove('grid'); }
-        if (e.target.value === '其他') otherPaymentDetails.classList.remove('hidden');
-        else otherPaymentDetails.classList.add('hidden');
-      });
-    });
 
-    const signatureModal = document.getElementById('signatureModal');
-    const canvas = document.getElementById('signatureCanvas');
-    const ctx = canvas.getContext('2d');
-    let isDrawing = false;
+      // --- 2. 欄位輸入防呆邏輯 ---
+      const payeeIdInput = document.getElementById('payeeId');
+      const phoneInput = document.getElementById('phone');
+      const emailInput = document.getElementById('emailInput');
+      const bankNameInput = document.getElementById('bankNameInput');
+      const accountNumberInput = document.getElementById('accountNumberInput');
+      const nationalitySelect = document.getElementById('nationalitySelect');
 
-    function resizeCanvas() {
-      canvas.width = canvas.parentElement.getBoundingClientRect().width;
-      canvas.height = canvas.parentElement.getBoundingClientRect().height;
-      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
-    }
-    document.getElementById('openSignaturePadBtn').addEventListener('click', () => { signatureModal.classList.remove('hidden'); resizeCanvas(); });
-    document.getElementById('closeSignatureBtn').addEventListener('click', () => signatureModal.classList.add('hidden'));
-    document.getElementById('clearCanvasBtn').addEventListener('click', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
-    
-    document.getElementById('saveSignatureBtn').addEventListener('click', () => {
-      const dataURL = canvas.toDataURL('image/png');
-      document.getElementById('signatureBase64').value = dataURL;
-      document.getElementById('signaturePreview').src = dataURL;
-      document.getElementById('signaturePreview').classList.remove('hidden');
-      document.getElementById('deleteSignatureBtn').classList.remove('hidden');
-      document.getElementById('signaturePlaceholder').classList.add('hidden');
-      document.getElementById('signatureBox').classList.remove('border-dashed', 'bg-gray-50');
-      document.getElementById('signatureBox').classList.add('border-solid', 'border-emerald-400', 'bg-white');
-      signatureModal.classList.add('hidden');
-    });
-
-    document.getElementById('deleteSignatureBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      document.getElementById('signatureBase64').value = '';
-      document.getElementById('signaturePreview').src = '';
-      document.getElementById('signaturePreview').classList.add('hidden');
-      document.getElementById('deleteSignatureBtn').classList.add('hidden');
-      document.getElementById('signaturePlaceholder').classList.remove('hidden');
-      document.getElementById('signatureBox').classList.add('border-dashed', 'bg-gray-50');
-      document.getElementById('signatureBox').classList.remove('border-solid', 'border-emerald-400', 'bg-white');
-      ctx.clearRect(0, 0, canvas.width, canvas.height); 
-    });
-
-    function getPointerPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      return { x: (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, y: (e.touches ? e.touches[0].clientY : e.clientY) - rect.top };
-    }
-    canvas.addEventListener('mousedown', e => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPointerPos(e).x, getPointerPos(e).y); });
-    canvas.addEventListener('mousemove', e => { if (!isDrawing) return; e.preventDefault(); ctx.lineTo(getPointerPos(e).x, getPointerPos(e).y); ctx.stroke(); });
-    ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(evt => canvas.addEventListener(evt, () => isDrawing = false));
-    canvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPointerPos(e).x, getPointerPos(e).y); }, { passive: false });
-    canvas.addEventListener('touchmove', e => { if (!isDrawing) return; e.preventDefault(); ctx.lineTo(getPointerPos(e).x, getPointerPos(e).y); ctx.stroke(); }, { passive: false });
-
-    // ==========================================
-    // 整合 Firestore 寫入與前端 Rate Limiting
-    // ==========================================
-    const successModal = document.getElementById('submitSuccessModal');
-    const LAST_SUBMIT_KEY = 'emerald_last_submit_time';
-    const COOLDOWN_MS = 5 * 60 * 1000; // 5 分鐘冷卻時間
-    
-    document.getElementById('laborForm').addEventListener('submit', function(e) {
-      e.preventDefault(); 
-
-      // 【新增】檢查冷卻時間 (Rate Limiting)
-      const lastSubmit = localStorage.getItem(LAST_SUBMIT_KEY);
-      if (lastSubmit && (Date.now() - parseInt(lastSubmit)) < COOLDOWN_MS) {
-        const timeLeft = Math.ceil((COOLDOWN_MS - (Date.now() - parseInt(lastSubmit))) / 1000 / 60);
-        alert(`【防護機制】您送出的頻率過高，為避免重複提交，請等待 ${timeLeft} 分鐘後再試。`);
-        return;
-      }
-      
-      if (!birthYear.value || !birthMonth.value || !birthDay.value) { alert("請完整選擇出生年月日！"); return; }
-      if (nationalitySelect.value === '本國人' && payeeIdInput.value.length !== 10) { alert("本國人身分證字號必須完整填寫 10 碼！"); return; }
-      if (!document.getElementById('idFront').files.length) { alert("請上傳「身分證正面」影像！"); return; }
-      if (!document.getElementById('idBack').files.length) { alert("請上傳「身分證反面」影像！"); return; }
-      if (!document.getElementById('signatureBase64').value) { alert("請完成「領款人簽名」！"); return; }
-      if (laborUnionCheck.checked && !document.getElementById('unionProof').files.length) { 
-        alert("已勾選免扣二代健保，請上傳「投保職業工會證明」！"); return; 
-      }
-      successModal.classList.remove('hidden');
-    });
-
-    document.getElementById('closeSuccessModalBtn').addEventListener('click', () => successModal.classList.add('hidden'));
-
-    function formatTWDate(dateStr) {
-      if (!dateStr) return '';
-      const d = new Date(dateStr);
-      return `${d.getFullYear() - 1911}年${d.getMonth() + 1}月${d.getDate()}日`;
-    }
-
-    const downloadImgBtn = document.getElementById('downloadImgBtn');
-    const printTemplate = document.getElementById('printTemplate');
-    const successModalBody = document.getElementById('successModalBody');
-
-    downloadImgBtn.addEventListener('click', () => {
-      const pName = document.querySelector('input[name="payeeName"]').value;
-      const pTask = document.querySelector('input[name="taskContent"]').value;
-      
-      document.getElementById('pt-payeeName').textContent = pName;
-      document.getElementById('pt-payeeId').textContent = document.querySelector('input[name="payeeId"]').value;
-      document.getElementById('pt-birthDate').textContent = `${birthYear.value}年${birthMonth.value}月${birthDay.value}日`;
-      document.getElementById('pt-nationality').textContent = document.querySelector('select[name="nationality"]').value;
-      document.getElementById('pt-phone').textContent = document.querySelector('input[name="phone"]').value;
-      document.getElementById('pt-email').textContent = document.querySelector('input[name="email"]').value;
-      document.getElementById('pt-address').textContent = document.querySelector('input[name="address"]').value;
-      
-      const sel = document.getElementById('declareCategory');
-      document.getElementById('pt-declareCategory').textContent = sel.options[sel.selectedIndex].text;
-      document.getElementById('pt-businessCategory').textContent = document.querySelector('input[name="businessCategory"]').value || '無';
-      document.getElementById('pt-taskContent').textContent = pTask;
-      
-      const sDate = document.querySelector('input[name="taskStartDate"]').value;
-      const eDate = document.querySelector('input[name="taskEndDate"]').value;
-      document.getElementById('pt-taskPeriod').textContent = (sDate ? formatTWDate(sDate) : '') + ' ~ ' + (eDate ? formatTWDate(eDate) : '');
-
-      document.getElementById('pt-totalAmount').textContent = (document.getElementById('totalAmount').value || '0') + ' 元';
-      document.getElementById('pt-taxAmount').textContent = document.getElementById('taxAmountDisplay').textContent.replace('- NT$ ', '') + ' 元';
-      
-      if (laborUnionCheck.checked) {
-        document.getElementById('pt-nhiLabel').textContent = "二代健保費(投保工會免扣):";
-        document.getElementById('pt-nhiAmount').textContent = "0 元";
-      } else {
-        document.getElementById('pt-nhiLabel').textContent = "二代健保費:";
-        document.getElementById('pt-nhiAmount').textContent = document.getElementById('nhiAmountDisplay').textContent.replace('- NT$ ', '') + ' 元';
-      }
-      const finalNetAmount = Number(document.getElementById('netAmountDisplay').textContent.replace('NT$ ', '').replace(/,/g, '')) || 0;
-      document.getElementById('pt-netAmount').textContent = finalNetAmount.toLocaleString() + ' 元';
-
-      const pm = document.querySelector('input[name="paymentMethod"]:checked').value;
-      const otherNote = document.querySelector('input[name="otherPaymentNote"]').value;
-      let pmStr = '';
-      ['現金', '匯款', '其他'].forEach(opt => {
-        if (pm === opt) pmStr += `☑ ${opt} ` + (opt === '其他' && otherNote ? `(${otherNote}) ` : '');
-        else pmStr += `☐ ${opt} `;
-      });
-      document.getElementById('pt-paymentMethod').textContent = pmStr;
-      document.getElementById('pt-bankName').textContent = document.getElementById('bankNameInput').value;
-      document.getElementById('pt-accountName').textContent = document.querySelector('input[name="accountName"]').value;
-      document.getElementById('pt-accountNumber').textContent = document.querySelector('input[name="accountNumber"]').value;
-
-      const transferImg = (srcId, targetId) => {
-        const src = document.getElementById(srcId);
-        const tgt = document.getElementById(targetId);
-        if (!src.classList.contains('hidden') && src.src) { tgt.src = src.src; tgt.classList.remove('hidden'); }
-        else { tgt.src = ''; tgt.classList.add('hidden'); }
+      const bankDictionary = {
+        "004": "臺灣銀行", "005": "土地銀行", "006": "合作金庫", "007": "第一銀行",
+        "008": "華南銀行", "009": "彰化銀行", "011": "上海商銀", "012": "台北富邦",
+        "013": "國泰世華", "016": "高雄銀行", "017": "兆豐銀行", "021": "花旗銀行",
+        "039": "澳盛銀行", "040": "中華開發", "050": "臺灣企銀", "052": "渣打商銀",
+        "053": "台中商銀", "054": "京城銀行", "081": "匯豐銀行", "700": "中華郵政",
+        "803": "聯邦銀行", "805": "遠東銀行", "806": "元大銀行", "807": "永豐銀行",
+        "808": "玉山銀行", "809": "凱基銀行", "810": "星展銀行", "812": "台新銀行",
+        "814": "大眾銀行", "815": "日盛銀行", "816": "安泰銀行", "822": "中國信託"
       };
-      transferImg('idFrontPreview', 'pt-idFront');
-      transferImg('idBackPreview', 'pt-idBack');
-      transferImg('unionProofPreview', 'pt-unionProof');
-      transferImg('signaturePreview', 'pt-signature');
+
+      payeeIdInput.addEventListener('input', function() {
+        let val = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (nationalitySelect.value === '本國人') {
+          if (val.length > 0 && !/^[A-Z]/.test(val)) val = val.replace(/^[^A-Z]+/, '');
+          if (val.length > 10) val = val.substring(0, 10);
+        }
+        this.value = val;
+      });
+
+      nationalitySelect.addEventListener('change', function() { payeeIdInput.dispatchEvent(new Event('input')); });
+      phoneInput.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
+      accountNumberInput.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
+      emailInput.addEventListener('input', function() { this.value = this.value.replace(/[^a-zA-Z0-9@.\-_]/g, ''); });
       
-      if (laborUnionCheck.checked) document.getElementById('pt-unionProofBox').classList.remove('hidden');
-      else document.getElementById('pt-unionProofBox').classList.add('hidden');
+      bankNameInput.addEventListener('input', function(e) {
+        if (e.inputType && e.inputType.startsWith('delete')) return;
+        const code = this.value.trim();
+        if (code.length === 3 && bankDictionary[code]) { setTimeout(() => { this.value = `${code} ${bankDictionary[code]}`; }, 10); }
+      });
 
-      const originalText = downloadImgBtn.innerHTML;
-      downloadImgBtn.innerHTML = '雲端上傳中...';
-      downloadImgBtn.disabled = true;
 
-      printTemplate.classList.remove('hidden');
+      // --- 3. 給付金額自動試算 ---
+      const totalAmountInput = document.getElementById('totalAmount');
+      const declareCategorySelect = document.getElementById('declareCategory');
+      const laborUnionCheck = document.getElementById('laborUnionCheck');
+      const displayTotal = document.getElementById('displayTotal');
+      const taxAmountDisplay = document.getElementById('taxAmountDisplay');
+      const nhiAmountDisplay = document.getElementById('nhiAmountDisplay');
+      const netAmountDisplay = document.getElementById('netAmountDisplay');
+      const unionProofContainer = document.getElementById('unionProofContainer');
 
-      setTimeout(() => {
-        html2canvas(printTemplate, { scale: 1.5, useCORS: true, backgroundColor: '#ffffff', windowWidth: 1000 }).then(canvas => {
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.7); 
-          const dlFileName = `${pTask || '勞務內容'}_${pName || '姓名'}.jpg`;
-          
-          addDoc(collection(db, "laborForms"), {
-            payeeName: pName,
-            payeeId: document.querySelector('input[name="payeeId"]').value,
-            taskContent: pTask,
-            totalAmount: Number(document.getElementById('totalAmount').value) || 0,
-            netAmount: finalNetAmount,
-            formImageData: dataUrl,
-            createdAt: serverTimestamp()
-          }).then(() => {
-            // 【新增】寫入成功後，紀錄送出時間於 LocalStorage
-            localStorage.setItem(LAST_SUBMIT_KEY, Date.now().toString());
+      function calculateAmount() {
+        const amount = Number(totalAmountInput.value) || 0;
+        const category = declareCategorySelect.value;
+        const hasUnion = laborUnionCheck.checked;
+        let tax = 0, nhi = 0, taxRateStr = "0%";
 
-            const link = document.createElement('a');
-            link.download = dlFileName;
-            link.href = dataUrl;
-            link.click();
+        if (category === '50') {
+          taxRateStr = "5%";
+          if (amount >= 90501) tax = Math.round(amount * 0.05);
+          if (amount >= 29500 && !hasUnion) nhi = Math.round(amount * 0.0211);
+        } else {
+          taxRateStr = "10%";
+          if (amount >= 20010) tax = Math.round(amount * 0.1);
+          if (amount >= 20000 && !hasUnion) nhi = Math.round(amount * 0.0211);
+        }
+
+        displayTotal.textContent = `NT$ ${amount.toLocaleString()}`;
+        document.getElementById('taxLabel').textContent = `代扣所得稅 (${taxRateStr}):`;
+        taxAmountDisplay.textContent = `- NT$ ${tax.toLocaleString()}`;
+        
+        if (hasUnion) {
+          nhiAmountDisplay.textContent = `免扣 (已投保工會)`;
+          nhiAmountDisplay.classList.replace('text-red-400', 'text-emerald-400');
+        } else {
+          nhiAmountDisplay.textContent = `- NT$ ${nhi.toLocaleString()}`;
+          nhiAmountDisplay.classList.replace('text-emerald-400', 'text-red-400');
+        }
+        netAmountDisplay.textContent = `NT$ ${(amount - tax - nhi).toLocaleString()}`;
+      }
+
+      totalAmountInput.addEventListener('input', calculateAmount);
+      declareCategorySelect.addEventListener('change', calculateAmount);
+
+      laborUnionCheck.addEventListener('change', function(e) {
+        if (e.target.checked) { 
+          unionProofContainer.classList.remove('hidden'); 
+        } else {
+          unionProofContainer.classList.add('hidden');
+          document.getElementById('unionProof').value = '';
+          document.getElementById('clearUnionProof').click(); 
+        }
+        calculateAmount(); 
+      });
+
+
+      // --- 4. 影像附件上傳預覽 ---
+      function setupImageUpload(inputId, boxId, clearBtnId, previewId, placeholderId) {
+        const inputEl = document.getElementById(inputId);
+        const boxEl = document.getElementById(boxId);
+        const clearBtnEl = document.getElementById(clearBtnId);
+        const previewEl = document.getElementById(previewId);
+        const placeholderEl = document.getElementById(placeholderId);
+        
+        inputEl.addEventListener('change', function() {
+          if (this.files && this.files.length > 0 && this.files[0].type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+              previewEl.src = e.target.result;
+              previewEl.classList.remove('hidden'); 
+              placeholderEl.classList.add('hidden');
+              clearBtnEl.classList.remove('hidden');
+              boxEl.classList.remove('border-dashed', 'bg-gray-50'); 
+              boxEl.classList.add('border-solid', 'border-emerald-400', 'bg-white');
+            }
+            reader.readAsDataURL(this.files[0]);
+          }
+        });
+      }
+      setupImageUpload('idFront', 'idFrontBox', 'clearIdFront', 'idFrontPreview', 'idFrontPlaceholder');
+      setupImageUpload('idBack', 'idBackBox', 'clearIdBack', 'idBackPreview', 'idBackPlaceholder');
+      setupImageUpload('unionProof', 'unionProofBox', 'clearUnionProof', 'unionProofPreview', 'unionProofPlaceholder');
+
+      // --- 5. 付款方式切換 ---
+      const paymentRadios = document.querySelectorAll('.payment-radio');
+      const bankDetails = document.getElementById('bankDetails');
+      const otherPaymentDetails = document.getElementById('otherPaymentDetails');
+
+      paymentRadios.forEach(radio => {
+        radio.addEventListener('change', function(e) {
+          if (e.target.value === '匯款') { 
+            bankDetails.classList.remove('hidden'); 
+            bankDetails.classList.add('grid'); 
+          } else { 
+            bankDetails.classList.add('hidden'); 
+            bankDetails.classList.remove('grid'); 
+          }
+          if (e.target.value === '其他') {
+            otherPaymentDetails.classList.remove('hidden');
+          } else {
+            otherPaymentDetails.classList.add('hidden');
+          }
+        });
+      });
+
+      // --- 6. 手寫簽名板 ---
+      const signatureModal = document.getElementById('signatureModal');
+      const canvas = document.getElementById('signatureCanvas');
+      const ctx = canvas.getContext('2d');
+      let isDrawing = false;
+
+      function resizeCanvas() {
+        canvas.width = canvas.parentElement.getBoundingClientRect().width;
+        canvas.height = canvas.parentElement.getBoundingClientRect().height;
+        ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#000';
+      }
+      
+      document.getElementById('openSignaturePadBtn').addEventListener('click', () => { 
+        signatureModal.classList.remove('hidden'); 
+        resizeCanvas(); 
+      });
+      document.getElementById('closeSignatureBtn').addEventListener('click', () => signatureModal.classList.add('hidden'));
+      document.getElementById('clearCanvasBtn').addEventListener('click', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
+      
+      document.getElementById('saveSignatureBtn').addEventListener('click', () => {
+        const dataURL = canvas.toDataURL('image/png');
+        document.getElementById('signatureBase64').value = dataURL;
+        document.getElementById('signaturePreview').src = dataURL;
+        document.getElementById('signaturePreview').classList.remove('hidden');
+        document.getElementById('deleteSignatureBtn').classList.remove('hidden');
+        document.getElementById('signaturePlaceholder').classList.add('hidden');
+        document.getElementById('signatureBox').classList.remove('border-dashed', 'bg-gray-50');
+        document.getElementById('signatureBox').classList.add('border-solid', 'border-emerald-400', 'bg-white');
+        signatureModal.classList.add('hidden');
+      });
+
+      document.getElementById('deleteSignatureBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.getElementById('signatureBase64').value = '';
+        document.getElementById('signaturePreview').src = '';
+        document.getElementById('signaturePreview').classList.add('hidden');
+        document.getElementById('deleteSignatureBtn').classList.add('hidden');
+        document.getElementById('signaturePlaceholder').classList.remove('hidden');
+        document.getElementById('signatureBox').classList.add('border-dashed', 'bg-gray-50');
+        document.getElementById('signatureBox').classList.remove('border-solid', 'border-emerald-400', 'bg-white');
+        ctx.clearRect(0, 0, canvas.width, canvas.height); 
+      });
+
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { 
+          x: (e.touches ? e.touches[0].clientX : e.clientX) - rect.left, 
+          y: (e.touches ? e.touches[0].clientY : e.clientY) - rect.top 
+        };
+      }
+      canvas.addEventListener('mousedown', e => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPointerPos(e).x, getPointerPos(e).y); });
+      canvas.addEventListener('mousemove', e => { if (!isDrawing) return; e.preventDefault(); ctx.lineTo(getPointerPos(e).x, getPointerPos(e).y); ctx.stroke(); });
+      ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(evt => canvas.addEventListener(evt, () => isDrawing = false));
+      canvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPointerPos(e).x, getPointerPos(e).y); }, { passive: false });
+      canvas.addEventListener('touchmove', e => { if (!isDrawing) return; e.preventDefault(); ctx.lineTo(getPointerPos(e).x, getPointerPos(e).y); ctx.stroke(); }, { passive: false });
+
+
+      // --- 7. 表單送出與 Firebase 寫入 ---
+      const successModal = document.getElementById('submitSuccessModal');
+      const LAST_SUBMIT_KEY = 'emerald_last_submit_time';
+      const COOLDOWN_MS = 5 * 60 * 1000; 
+      
+      document.getElementById('laborForm').addEventListener('submit', function(e) {
+        e.preventDefault(); 
+
+        const lastSubmit = localStorage.getItem(LAST_SUBMIT_KEY);
+        if (lastSubmit && (Date.now() - parseInt(lastSubmit)) < COOLDOWN_MS) {
+          const timeLeft = Math.ceil((COOLDOWN_MS - (Date.now() - parseInt(lastSubmit))) / 1000 / 60);
+          alert(`【防護機制】您送出的頻率過高，為避免重複提交，請等待 ${timeLeft} 分鐘後再試。`);
+          return;
+        }
+        
+        if (!birthYear.value || !birthMonth.value || !birthDay.value) { alert("請完整選擇出生年月日！"); return; }
+        if (nationalitySelect.value === '本國人' && payeeIdInput.value.length !== 10) { alert("本國人身分證字號必須完整填寫 10 碼！"); return; }
+        if (!document.getElementById('idFront').files.length) { alert("請上傳「身分證正面」影像！"); return; }
+        if (!document.getElementById('idBack').files.length) { alert("請上傳「身分證反面」影像！"); return; }
+        if (!document.getElementById('signatureBase64').value) { alert("請完成「領款人簽名」！"); return; }
+        if (laborUnionCheck.checked && !document.getElementById('unionProof').files.length) { 
+          alert("已勾選免扣二代健保，請上傳「投保職業工會證明」！"); return; 
+        }
+        successModal.classList.remove('hidden');
+      });
+
+      document.getElementById('closeSuccessModalBtn').addEventListener('click', () => successModal.classList.add('hidden'));
+
+      function formatTWDate(dateStr) {
+        if (!dateStr) return '';
+        const d = new Date(dateStr);
+        return `${d.getFullYear() - 1911}年${d.getMonth() + 1}月${d.getDate()}日`;
+      }
+
+      const downloadImgBtn = document.getElementById('downloadImgBtn');
+      const printTemplate = document.getElementById('printTemplate');
+      const successModalBody = document.getElementById('successModalBody');
+
+      downloadImgBtn.addEventListener('click', () => {
+        const pName = document.querySelector('input[name="payeeName"]').value;
+        const pTask = document.querySelector('input[name="taskContent"]').value;
+        
+        document.getElementById('pt-payeeName').textContent = pName;
+        document.getElementById('pt-payeeId').textContent = document.querySelector('input[name="payeeId"]').value;
+        document.getElementById('pt-birthDate').textContent = `${birthYear.value}年${birthMonth.value}月${birthDay.value}日`;
+        document.getElementById('pt-nationality').textContent = document.querySelector('select[name="nationality"]').value;
+        document.getElementById('pt-phone').textContent = document.querySelector('input[name="phone"]').value;
+        document.getElementById('pt-email').textContent = document.querySelector('input[name="email"]').value;
+        document.getElementById('pt-address').textContent = document.querySelector('input[name="address"]').value;
+        
+        const sel = document.getElementById('declareCategory');
+        document.getElementById('pt-declareCategory').textContent = sel.options[sel.selectedIndex].text;
+        document.getElementById('pt-businessCategory').textContent = document.querySelector('input[name="businessCategory"]').value || '無';
+        document.getElementById('pt-taskContent').textContent = pTask;
+        
+        const sDate = document.querySelector('input[name="taskStartDate"]').value;
+        const eDate = document.querySelector('input[name="taskEndDate"]').value;
+        document.getElementById('pt-taskPeriod').textContent = (sDate ? formatTWDate(sDate) : '') + ' ~ ' + (eDate ? formatTWDate(eDate) : '');
+
+        document.getElementById('pt-totalAmount').textContent = (document.getElementById('totalAmount').value || '0') + ' 元';
+        document.getElementById('pt-taxAmount').textContent = document.getElementById('taxAmountDisplay').textContent.replace('- NT$ ', '') + ' 元';
+        
+        if (laborUnionCheck.checked) {
+          document.getElementById('pt-nhiLabel').textContent = "二代健保費(投保工會免扣):";
+          document.getElementById('pt-nhiAmount').textContent = "0 元";
+        } else {
+          document.getElementById('pt-nhiLabel').textContent = "二代健保費:";
+          document.getElementById('pt-nhiAmount').textContent = document.getElementById('nhiAmountDisplay').textContent.replace('- NT$ ', '') + ' 元';
+        }
+        const finalNetAmount = Number(document.getElementById('netAmountDisplay').textContent.replace('NT$ ', '').replace(/,/g, '')) || 0;
+        document.getElementById('pt-netAmount').textContent = finalNetAmount.toLocaleString() + ' 元';
+
+        const pm = document.querySelector('input[name="paymentMethod"]:checked').value;
+        const otherNote = document.querySelector('input[name="otherPaymentNote"]').value;
+        let pmStr = '';
+        ['現金', '匯款', '其他'].forEach(opt => {
+          if (pm === opt) pmStr += `☑ ${opt} ` + (opt === '其他' && otherNote ? `(${otherNote}) ` : '');
+          else pmStr += `☐ ${opt} `;
+        });
+        document.getElementById('pt-paymentMethod').textContent = pmStr;
+        document.getElementById('pt-bankName').textContent = document.getElementById('bankNameInput').value;
+        document.getElementById('pt-accountName').textContent = document.querySelector('input[name="accountName"]').value;
+        document.getElementById('pt-accountNumber').textContent = document.querySelector('input[name="accountNumber"]').value;
+
+        const transferImg = (srcId, targetId) => {
+          const src = document.getElementById(srcId);
+          const tgt = document.getElementById(targetId);
+          if (!src.classList.contains('hidden') && src.src) { 
+            tgt.src = src.src; tgt.classList.remove('hidden'); 
+          } else { 
+            tgt.src = ''; tgt.classList.add('hidden'); 
+          }
+        };
+        transferImg('idFrontPreview', 'pt-idFront');
+        transferImg('idBackPreview', 'pt-idBack');
+        transferImg('unionProofPreview', 'pt-unionProof');
+        transferImg('signaturePreview', 'pt-signature');
+        
+        if (laborUnionCheck.checked) document.getElementById('pt-unionProofBox').classList.remove('hidden');
+        else document.getElementById('pt-unionProofBox').classList.add('hidden');
+
+        const originalText = downloadImgBtn.innerHTML;
+        downloadImgBtn.innerHTML = '雲端上傳中...';
+        downloadImgBtn.disabled = true;
+
+        printTemplate.classList.remove('hidden');
+
+        setTimeout(() => {
+          html2canvas(printTemplate, { scale: 1.5, useCORS: true, backgroundColor: '#ffffff', windowWidth: 1000 }).then(canvas => {
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.7); 
+            const dlFileName = `${pTask || '勞務內容'}_${pName || '姓名'}.jpg`;
             
-            successModalBody.innerHTML = `
-              <h3 class="text-xl font-bold text-gray-800 mb-2">✅ 雲端上傳與產生成功</h3>
-              <p class="text-sm text-red-600 font-bold mb-4">若未自動下載，請「長按」或「右鍵」下方圖片儲存</p>
-              <div class="overflow-auto max-h-[60vh] border-2 border-emerald-500 rounded-lg">
-                <img src="${dataUrl}" class="w-full h-auto" alt="勞務報酬單">
-              </div>
-              <button type="button" onclick="location.reload()" class="mt-4 w-full px-4 py-3 bg-gray-100 text-gray-700 font-bold rounded-md hover:bg-gray-200 transition-colors shadow-sm">
-                完成並重新填寫
-              </button>
-            `;
+            addDoc(collection(db, "laborForms"), {
+              payeeName: pName,
+              payeeId: document.querySelector('input[name="payeeId"]').value,
+              taskContent: pTask,
+              totalAmount: Number(document.getElementById('totalAmount').value) || 0,
+              netAmount: finalNetAmount,
+              formImageData: dataUrl,
+              createdAt: serverTimestamp()
+            }).then(() => {
+              localStorage.setItem(LAST_SUBMIT_KEY, Date.now().toString());
+
+              const link = document.createElement('a');
+              link.download = dlFileName;
+              link.href = dataUrl;
+              link.click();
+              
+              successModalBody.innerHTML = `
+                <h3 class="text-xl font-bold text-gray-800 mb-2">✅ 雲端上傳與產生成功</h3>
+                <p class="text-sm text-red-600 font-bold mb-4">若未自動下載，請「長按」或「右鍵」下方圖片儲存</p>
+                <div class="overflow-auto max-h-[60vh] border-2 border-emerald-500 rounded-lg">
+                  <img src="${dataUrl}" class="w-full h-auto" alt="勞務報酬單">
+                </div>
+                <button type="button" onclick="location.reload()" class="mt-4 w-full px-4 py-3 bg-gray-100 text-gray-700 font-bold rounded-md hover:bg-gray-200 transition-colors shadow-sm">
+                  完成並重新填寫
+                </button>
+              `;
+            }).catch(err => {
+              console.error("Firebase 寫入失敗:", err);
+              alert("雲端寫入發生錯誤，請檢查 Database 容量或網路設定！");
+              downloadImgBtn.innerHTML = originalText;
+              downloadImgBtn.disabled = false;
+            }).finally(() => {
+              printTemplate.classList.add('hidden');
+            });
+
           }).catch(err => {
-            console.error("Firebase 寫入失敗:", err);
-            alert("雲端寫入發生錯誤，請檢查 Database 容量或網路設定！");
+            console.error("圖片產生失敗:", err);
+            alert("產生圖片發生錯誤，請稍後再試！");
+            printTemplate.classList.add('hidden');
             downloadImgBtn.innerHTML = originalText;
             downloadImgBtn.disabled = false;
-          }).finally(() => {
-            printTemplate.classList.add('hidden');
           });
+        }, 300);
+      });
 
-        }).catch(err => {
-          console.error("圖片產生失敗:", err);
-          alert("產生圖片發生錯誤，請稍後再試！");
-          printTemplate.classList.add('hidden');
-          downloadImgBtn.innerHTML = originalText;
-          downloadImgBtn.disabled = false;
-        });
-      }, 300);
-    });
+    }); // 結束 DOMContentLoaded
   </script>
 </body>
 </html>
