@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>綠寶石影藝有限公司 - 勞務報酬單</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 引入 html2canvas 實現圖片下載功能 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body class="bg-gray-50 py-8 px-4 sm:px-6 lg:px-8 font-sans min-h-screen">
@@ -48,19 +47,12 @@
             <input type="text" name="payeeName" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
           </div>
           
-          <!-- 出生年月日 (民國年下拉選擇器) -->
           <div>
             <label class="block text-sm font-medium text-gray-700">出生年月日 <span class="text-red-500">*</span></label>
             <div class="flex gap-2 mt-1">
-              <select id="birthYear" required class="block w-1/3 border border-gray-300 rounded-md shadow-sm py-2 px-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white">
-                <option value="">年</option>
-              </select>
-              <select id="birthMonth" required class="block w-1/3 border border-gray-300 rounded-md shadow-sm py-2 px-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white">
-                <option value="">月</option>
-              </select>
-              <select id="birthDay" required class="block w-1/3 border border-gray-300 rounded-md shadow-sm py-2 px-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white">
-                <option value="">日</option>
-              </select>
+              <select id="birthYear" required class="block w-1/3 border border-gray-300 rounded-md shadow-sm py-2 px-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white"><option value="">年</option></select>
+              <select id="birthMonth" required class="block w-1/3 border border-gray-300 rounded-md shadow-sm py-2 px-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white"><option value="">月</option></select>
+              <select id="birthDay" required class="block w-1/3 border border-gray-300 rounded-md shadow-sm py-2 px-2 focus:ring-emerald-500 focus:border-emerald-500 bg-white"><option value="">日</option></select>
             </div>
             <input type="hidden" name="birthDate" id="birthDateHidden" />
           </div>
@@ -114,12 +106,10 @@
             <label class="block text-sm font-medium text-gray-700">執行業務類別 <span class="text-gray-400 font-normal">（費用率，僅列印用，不參與計算）</span></label>
             <input type="text" name="businessCategory" placeholder="例如：表演人、講師" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
           </div>
-          
           <div class="md:col-span-2">
             <label class="block text-sm font-medium text-gray-700">勞務內容 <span class="text-red-500">*</span></label>
             <input type="text" name="taskContent" required placeholder="專案名稱-廣告費" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
           </div>
-
           <div>
             <label class="block text-sm font-medium text-gray-700">勞務開始日期 <span class="text-red-500">*</span></label>
             <input type="date" name="taskStartDate" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
@@ -128,13 +118,10 @@
             <label class="block text-sm font-medium text-gray-700">勞務結束日期 <span class="text-red-500">*</span></label>
             <input type="date" name="taskEndDate" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
           </div>
-
           <div class="md:col-span-2 bg-emerald-50 p-4 rounded-md border border-emerald-200 mt-2">
             <label class="block text-sm font-bold text-emerald-900 mb-1">給付總金額</label>
             <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <span class="text-gray-500 sm:text-sm">$</span>
-              </div>
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><span class="text-gray-500 sm:text-sm">$</span></div>
               <input type="number" id="totalAmount" name="totalAmount" min="0" class="pl-7 mt-1 block w-full border border-emerald-300 rounded-md shadow-sm py-3 px-3 text-lg font-bold focus:ring-emerald-500 focus:border-emerald-500" placeholder="請輸入金額" />
             </div>
           </div>
@@ -145,22 +132,10 @@
       <section class="bg-gray-800 p-6 rounded-lg text-white shadow-inner">
         <h2 class="text-lg font-bold text-gray-100 mb-4 border-b border-gray-600 pb-2">給付金額試算結果</h2>
         <div class="space-y-4">
-          <div class="flex justify-between items-center text-sm">
-            <span class="text-gray-300">給付總金額:</span>
-            <span class="font-semibold" id="displayTotal">NT$ 0</span>
-          </div>
-          <div class="flex justify-between items-center text-sm">
-            <span class="text-gray-300" id="taxLabel">代扣所得稅:</span>
-            <span class="font-semibold text-red-400" id="taxAmountDisplay">- NT$ 0</span>
-          </div>
-          <div class="flex justify-between items-center text-sm">
-            <span class="text-gray-300">二代健保費 (2.11%):</span>
-            <span class="font-semibold text-red-400" id="nhiAmountDisplay">- NT$ 0</span>
-          </div>
-          <div class="pt-4 border-t border-gray-600 flex justify-between items-center">
-            <span class="text-base font-bold text-white">實際支付金額:</span>
-            <span class="text-3xl font-bold text-emerald-400" id="netAmountDisplay">NT$ 0</span>
-          </div>
+          <div class="flex justify-between items-center text-sm"><span class="text-gray-300">給付總金額:</span> <span class="font-semibold" id="displayTotal">NT$ 0</span></div>
+          <div class="flex justify-between items-center text-sm"><span class="text-gray-300" id="taxLabel">代扣所得稅:</span> <span class="font-semibold text-red-400" id="taxAmountDisplay">- NT$ 0</span></div>
+          <div class="flex justify-between items-center text-sm"><span class="text-gray-300">二代健保費 (2.11%):</span> <span class="font-semibold text-red-400" id="nhiAmountDisplay">- NT$ 0</span></div>
+          <div class="pt-4 border-t border-gray-600 flex justify-between items-center"><span class="text-base font-bold text-white">實際支付金額:</span> <span class="text-3xl font-bold text-emerald-400" id="netAmountDisplay">NT$ 0</span></div>
         </div>
       </section>
 
@@ -171,26 +146,15 @@
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">付款方式</label>
             <div class="flex gap-4">
-              <label class="inline-flex items-center cursor-pointer">
-                <input type="radio" name="paymentMethod" value="現金" class="form-radio text-emerald-600 focus:ring-emerald-500 h-4 w-4 payment-radio" />
-                <span class="ml-2 text-gray-700">現金</span>
-              </label>
-              <label class="inline-flex items-center cursor-pointer">
-                <input type="radio" name="paymentMethod" value="匯款" checked class="form-radio text-emerald-600 focus:ring-emerald-500 h-4 w-4 payment-radio" />
-                <span class="ml-2 text-gray-700">匯款</span>
-              </label>
-              <label class="inline-flex items-center cursor-pointer">
-                <input type="radio" name="paymentMethod" value="其他" class="form-radio text-emerald-600 focus:ring-emerald-500 h-4 w-4 payment-radio" />
-                <span class="ml-2 text-gray-700">其他</span>
-              </label>
+              <label class="inline-flex items-center cursor-pointer"><input type="radio" name="paymentMethod" value="現金" class="form-radio text-emerald-600 focus:ring-emerald-500 h-4 w-4 payment-radio" /><span class="ml-2 text-gray-700">現金</span></label>
+              <label class="inline-flex items-center cursor-pointer"><input type="radio" name="paymentMethod" value="匯款" checked class="form-radio text-emerald-600 focus:ring-emerald-500 h-4 w-4 payment-radio" /><span class="ml-2 text-gray-700">匯款</span></label>
+              <label class="inline-flex items-center cursor-pointer"><input type="radio" name="paymentMethod" value="其他" class="form-radio text-emerald-600 focus:ring-emerald-500 h-4 w-4 payment-radio" /><span class="ml-2 text-gray-700">其他</span></label>
             </div>
-            
             <div id="otherPaymentDetails" class="hidden mt-3 max-w-sm">
               <label class="block text-sm font-medium text-gray-700">其他說明</label>
               <input type="text" name="otherPaymentNote" placeholder="請輸入付款方式說明" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
             </div>
           </div>
-
           <div id="bankDetails" class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 p-4 rounded-md border border-gray-200">
             <div>
               <label class="block text-sm font-medium text-gray-700">銀行 <span class="text-xs text-gray-400 font-normal">(輸入代碼自動搜尋)</span></label>
@@ -213,67 +177,55 @@
         <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">影像附件</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           
-          <!-- 身分證正面 -->
           <div class="space-y-2">
             <label class="block text-sm font-medium text-gray-700">身分證正面 <span class="text-red-500">*</span></label>
             <div id="idFrontBox" class="relative w-full h-48 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer group" onclick="document.getElementById('idFront').click()">
               <div id="idFrontPlaceholder" class="text-center text-gray-500 pointer-events-none">
-                <svg class="mx-auto h-8 w-8 mb-2 text-gray-400 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <svg class="mx-auto h-8 w-8 mb-2 text-gray-400 group-hover:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                 <span class="text-sm font-medium">點擊上傳身分證正面</span>
               </div>
-              <img id="idFrontPreview" class="hidden absolute inset-0 w-full h-full object-contain p-2 rounded-lg bg-white" alt="正面預覽" />
-              <button type="button" id="clearIdFront" class="hidden absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-1.5 shadow-md hover:bg-red-600 transition-colors z-10" onclick="event.stopPropagation(); document.getElementById('idFront').value=''; this.classList.add('hidden'); document.getElementById('idFrontPreview').src=''; document.getElementById('idFrontPreview').classList.add('hidden'); document.getElementById('idFrontPlaceholder').classList.remove('hidden'); document.getElementById('idFrontBox').classList.add('border-dashed', 'bg-gray-50'); document.getElementById('idFrontBox').classList.remove('border-solid', 'border-emerald-400', 'bg-white');">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-              </button>
+              <img id="idFrontPreview" class="hidden absolute inset-0 w-full h-full object-contain p-2 rounded-lg bg-white" />
+              <button type="button" id="clearIdFront" class="hidden absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-1.5 shadow-md hover:bg-red-600 z-10" onclick="event.stopPropagation(); document.getElementById('idFront').value=''; this.classList.add('hidden'); document.getElementById('idFrontPreview').src=''; document.getElementById('idFrontPreview').classList.add('hidden'); document.getElementById('idFrontPlaceholder').classList.remove('hidden'); document.getElementById('idFrontBox').classList.add('border-dashed', 'bg-gray-50'); document.getElementById('idFrontBox').classList.remove('border-solid', 'border-emerald-400', 'bg-white');"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
             <input type="file" id="idFront" name="idFront" accept="image/*" class="hidden" />
           </div>
           
-          <!-- 身分證反面 -->
           <div class="space-y-2">
             <label class="block text-sm font-medium text-gray-700">身分證反面 <span class="text-red-500">*</span></label>
             <div id="idBackBox" class="relative w-full h-48 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer group" onclick="document.getElementById('idBack').click()">
               <div id="idBackPlaceholder" class="text-center text-gray-500 pointer-events-none">
-                <svg class="mx-auto h-8 w-8 mb-2 text-gray-400 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                <svg class="mx-auto h-8 w-8 mb-2 text-gray-400 group-hover:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
                 <span class="text-sm font-medium">點擊上傳身分證反面</span>
               </div>
-              <img id="idBackPreview" class="hidden absolute inset-0 w-full h-full object-contain p-2 rounded-lg bg-white" alt="反面預覽" />
-              <button type="button" id="clearIdBack" class="hidden absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-1.5 shadow-md hover:bg-red-600 transition-colors z-10" onclick="event.stopPropagation(); document.getElementById('idBack').value=''; this.classList.add('hidden'); document.getElementById('idBackPreview').src=''; document.getElementById('idBackPreview').classList.add('hidden'); document.getElementById('idBackPlaceholder').classList.remove('hidden'); document.getElementById('idBackBox').classList.add('border-dashed', 'bg-gray-50'); document.getElementById('idBackBox').classList.remove('border-solid', 'border-emerald-400', 'bg-white');">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-              </button>
+              <img id="idBackPreview" class="hidden absolute inset-0 w-full h-full object-contain p-2 rounded-lg bg-white" />
+              <button type="button" id="clearIdBack" class="hidden absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-1.5 shadow-md hover:bg-red-600 z-10" onclick="event.stopPropagation(); document.getElementById('idBack').value=''; this.classList.add('hidden'); document.getElementById('idBackPreview').src=''; document.getElementById('idBackPreview').classList.add('hidden'); document.getElementById('idBackPlaceholder').classList.remove('hidden'); document.getElementById('idBackBox').classList.add('border-dashed', 'bg-gray-50'); document.getElementById('idBackBox').classList.remove('border-solid', 'border-emerald-400', 'bg-white');"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
             <input type="file" id="idBack" name="idBack" accept="image/*" class="hidden" />
           </div>
 
-          <!-- 領款人簽名 -->
           <div class="space-y-2">
             <label class="block text-sm font-medium text-gray-700">領款人簽名 <span class="text-red-500">*</span></label>
             <div id="signatureBox" class="relative w-full h-48 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50 flex flex-col items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer group" onclick="document.getElementById('openSignaturePadBtn').click()">
               <div id="signaturePlaceholder" class="text-center text-gray-500 pointer-events-none">
-                <svg class="mx-auto h-8 w-8 mb-2 text-gray-400 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                <svg class="mx-auto h-8 w-8 mb-2 text-gray-400 group-hover:text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                 <span class="text-sm font-medium">點擊開啟手寫板</span>
               </div>
-              <img id="signaturePreview" class="hidden absolute inset-0 w-full h-full object-contain p-2 rounded-lg bg-white" alt="簽名預覽" />
-              <button type="button" id="deleteSignatureBtn" class="hidden absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-1.5 shadow-md hover:bg-red-600 transition-colors z-10" onclick="event.stopPropagation();">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-              </button>
+              <img id="signaturePreview" class="hidden absolute inset-0 w-full h-full object-contain p-2 rounded-lg bg-white" />
+              <button type="button" id="deleteSignatureBtn" class="hidden absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-1.5 shadow-md hover:bg-red-600 z-10" onclick="event.stopPropagation();"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
             <button type="button" id="openSignaturePadBtn" class="hidden"></button>
             <input type="hidden" name="signatureBase64" id="signatureBase64" />
           </div>
 
-          <!-- 動態出現的工會證明 -->
           <div id="unionProofContainer" class="hidden space-y-2 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
             <label class="block text-sm font-bold text-emerald-800">投保職業工會證明 <span class="text-red-500">*</span> <span class="text-xs font-normal text-emerald-600">(已勾選免扣，請上傳)</span></label>
             <div id="unionProofBox" class="relative w-full h-48 border-2 border-dashed border-emerald-300 rounded-lg bg-white flex flex-col items-center justify-center hover:bg-emerald-50 transition-colors cursor-pointer group" onclick="document.getElementById('unionProof').click()">
               <div id="unionProofPlaceholder" class="text-center text-emerald-600 pointer-events-none">
-                <svg class="mx-auto h-8 w-8 mb-2 opacity-70 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <svg class="mx-auto h-8 w-8 mb-2 opacity-70 group-hover:opacity-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 <span class="text-sm font-medium">點擊上傳工會證明</span>
               </div>
-              <img id="unionProofPreview" class="hidden absolute inset-0 w-full h-full object-contain p-2 rounded-lg bg-white" alt="工會證明預覽" />
-              <button type="button" id="clearUnionProof" class="hidden absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-1.5 shadow-md hover:bg-red-600 transition-colors z-10" onclick="event.stopPropagation(); document.getElementById('unionProof').value=''; this.classList.add('hidden'); document.getElementById('unionProofPreview').src=''; document.getElementById('unionProofPreview').classList.add('hidden'); document.getElementById('unionProofPlaceholder').classList.remove('hidden'); document.getElementById('unionProofBox').classList.add('border-dashed', 'bg-white'); document.getElementById('unionProofBox').classList.remove('border-solid', 'border-emerald-400');">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-              </button>
+              <img id="unionProofPreview" class="hidden absolute inset-0 w-full h-full object-contain p-2 rounded-lg bg-white" />
+              <button type="button" id="clearUnionProof" class="hidden absolute -top-3 -right-3 bg-red-500 text-white rounded-full p-1.5 shadow-md hover:bg-red-600 z-10" onclick="event.stopPropagation(); document.getElementById('unionProof').value=''; this.classList.add('hidden'); document.getElementById('unionProofPreview').src=''; document.getElementById('unionProofPreview').classList.add('hidden'); document.getElementById('unionProofPlaceholder').classList.remove('hidden'); document.getElementById('unionProofBox').classList.add('border-dashed', 'bg-white'); document.getElementById('unionProofBox').classList.remove('border-solid', 'border-emerald-400');"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
             <input type="file" id="unionProof" name="unionProof" accept="image/*" class="hidden" />
           </div>
@@ -309,26 +261,22 @@
     </div>
   </div>
 
-  <!-- 成功送出與下載提醒 Modal 視窗 -->
+  <!-- 成功送出提示與下載 Modal -->
   <div id="submitSuccessModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
     <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl flex flex-col text-center" id="successModalBody">
       <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
       </div>
-      <h3 class="text-2xl font-bold text-gray-800 mb-2">資料已確認</h3>
-      <p class="text-sm text-gray-600 mb-6 bg-amber-50 p-3 rounded text-left border border-amber-200">
-        <span class="font-bold text-amber-700">【重要提醒】</span><br>
-        請務必點擊下方按鈕下載表單圖片，並回傳給您的對接窗口以完成請款流程。
+      <h3 class="text-2xl font-bold text-gray-800 mb-2" id="modalStatusTitle">資料已確認，準備上傳</h3>
+      <p class="text-sm text-gray-600 mb-6 bg-amber-50 p-3 rounded text-left border border-amber-200" id="modalStatusDesc">
+        <span class="font-bold text-amber-700">【最後一步】</span><br>請點擊下方按鈕，系統將自動產生圖檔並同步回傳至雲端資料庫。
       </p>
       
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-2 gap-3" id="modalActionBtns">
         <button type="button" id="downloadImgBtn" class="w-full px-4 py-3 bg-emerald-600 text-white font-bold rounded-md hover:bg-emerald-700 transition-colors flex items-center justify-center gap-1 shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-          <span>產生圖片</span>
+          產生並上傳
         </button>
-        <button type="button" id="closeSuccessModalBtn" class="w-full px-4 py-3 bg-gray-100 text-gray-700 font-bold rounded-md hover:bg-gray-200 transition-colors shadow-sm">
-          關閉視窗
-        </button>
+        <button type="button" id="closeSuccessModalBtn" class="w-full px-4 py-3 bg-gray-100 text-gray-700 font-bold rounded-md hover:bg-gray-200 transition-colors shadow-sm">返回修改</button>
       </div>
     </div>
   </div>
@@ -442,14 +390,32 @@
         <img id="pt-unionProof" class="max-h-full max-w-full hidden object-contain relative z-0" />
       </div>
     </div>
-
-    <div class="text-xs text-gray-600 mt-4 leading-relaxed font-bold">
-      ※給付後，請傳給事務所申報扣繳，以免受罰。<br>
-      115年度門檻：執行業務/稿費扣繳10% $20,010；薪資扣繳5% $90,501；二代健保 2.11% $20,000 (薪資為$29,500)。
-    </div>
   </div>
 
-  <script>
+  <script type="module">
+    // ==========================================
+    // Firebase 初始化設定 (請替換為你的金鑰)
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGR_uUSDh5ZoEIMeRXe0fTAN7yz6H_W_g",
+      authDomain: "emerald-labor-form.firebaseapp.com",
+      projectId: "emerald-labor-form",
+      storageBucket: "emerald-labor-form.firebasestorage.app",
+      messagingSenderId: "197472404635",
+      appId: "1:197472404635:web:bd7a1482bfede4c0f4323e"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    // ==========================================
+    // 原有前端表單與防呆邏輯
+    // ==========================================
     const birthYear = document.getElementById('birthYear');
     const birthMonth = document.getElementById('birthMonth');
     const birthDay = document.getElementById('birthDay');
@@ -513,9 +479,7 @@
     payeeIdInput.addEventListener('input', function() {
       let val = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (nationalitySelect.value === '本國人') {
-        if (val.length > 0 && !/^[A-Z]/.test(val)) {
-          val = val.replace(/^[^A-Z]+/, '');
-        }
+        if (val.length > 0 && !/^[A-Z]/.test(val)) val = val.replace(/^[^A-Z]+/, '');
         if (val.length > 10) val = val.substring(0, 10);
       }
       this.value = val;
@@ -523,10 +487,7 @@
 
     nationalitySelect.addEventListener('change', function() { payeeIdInput.dispatchEvent(new Event('input')); });
     phoneInput.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
-    
-    // 帳號欄位僅限數字防呆
     accountNumberInput.addEventListener('input', function() { this.value = this.value.replace(/[^0-9]/g, ''); });
-    
     emailInput.addEventListener('input', function() { this.value = this.value.replace(/[^a-zA-Z0-9@.\-_]/g, ''); });
     
     bankNameInput.addEventListener('input', function(e) {
@@ -672,23 +633,21 @@
     canvas.addEventListener('touchstart', e => { e.preventDefault(); isDrawing = true; ctx.beginPath(); ctx.moveTo(getPointerPos(e).x, getPointerPos(e).y); }, { passive: false });
     canvas.addEventListener('touchmove', e => { if (!isDrawing) return; e.preventDefault(); ctx.lineTo(getPointerPos(e).x, getPointerPos(e).y); ctx.stroke(); }, { passive: false });
 
+    // ==========================================
+    // 整合 Firebase 寫入與截圖列印邏輯
+    // ==========================================
     const successModal = document.getElementById('submitSuccessModal');
     
     document.getElementById('laborForm').addEventListener('submit', function(e) {
       e.preventDefault(); 
-      
-      // 1. 基本邏輯防呆
       if (!birthYear.value || !birthMonth.value || !birthDay.value) { alert("請完整選擇出生年月日！"); return; }
       if (nationalitySelect.value === '本國人' && payeeIdInput.value.length !== 10) { alert("本國人身分證字號必須完整填寫 10 碼！"); return; }
-      
-      // 2. 必填附件防呆攔截
       if (!document.getElementById('idFront').files.length) { alert("請上傳「身分證正面」影像！"); return; }
       if (!document.getElementById('idBack').files.length) { alert("請上傳「身分證反面」影像！"); return; }
       if (!document.getElementById('signatureBase64').value) { alert("請完成「領款人簽名」！"); return; }
       if (laborUnionCheck.checked && !document.getElementById('unionProof').files.length) { 
         alert("已勾選免扣二代健保，請上傳「投保職業工會證明」！"); return; 
       }
-      
       successModal.classList.remove('hidden');
     });
 
@@ -708,6 +667,7 @@
       const pName = document.querySelector('input[name="payeeName"]').value;
       const pTask = document.querySelector('input[name="taskContent"]').value;
       
+      // ... (DOM 寫入隱藏版面的邏輯)
       document.getElementById('pt-payeeName').textContent = pName;
       document.getElementById('pt-payeeId').textContent = document.querySelector('input[name="payeeId"]').value;
       document.getElementById('pt-birthDate').textContent = `${birthYear.value}年${birthMonth.value}月${birthDay.value}日`;
@@ -735,7 +695,8 @@
         document.getElementById('pt-nhiLabel').textContent = "二代健保費:";
         document.getElementById('pt-nhiAmount').textContent = document.getElementById('nhiAmountDisplay').textContent.replace('- NT$ ', '') + ' 元';
       }
-      document.getElementById('pt-netAmount').textContent = document.getElementById('netAmountDisplay').textContent.replace('NT$ ', '') + ' 元';
+      const finalNetAmount = Number(document.getElementById('netAmountDisplay').textContent.replace('NT$ ', '').replace(/,/g, '')) || 0;
+      document.getElementById('pt-netAmount').textContent = finalNetAmount.toLocaleString() + ' 元';
 
       const pm = document.querySelector('input[name="paymentMethod"]:checked').value;
       const otherNote = document.querySelector('input[name="otherPaymentNote"]').value;
@@ -764,9 +725,8 @@
       else document.getElementById('pt-unionProofBox').classList.add('hidden');
 
       const originalText = downloadImgBtn.innerHTML;
-      downloadImgBtn.innerHTML = '處理中...';
+      downloadImgBtn.innerHTML = '雲端上傳中...';
       downloadImgBtn.disabled = true;
-
       printTemplate.classList.remove('hidden');
 
       setTimeout(() => {
@@ -774,23 +734,49 @@
           const dataUrl = canvas.toDataURL('image/png');
           const dlFileName = `${pTask || '勞務內容'}_${pName || '姓名'}.png`;
           
-          const link = document.createElement('a');
-          link.download = dlFileName;
-          link.href = dataUrl;
-          link.click();
+          // 將產生的完整報表圖片上傳至 Firebase Storage
+          const storageRef = ref(storage, `forms/${Date.now()}_${dlFileName}`);
           
-          successModalBody.innerHTML = `
-            <h3 class="text-xl font-bold text-gray-800 mb-2">✅ 報表產生成功</h3>
-            <p class="text-sm text-red-600 font-bold mb-4">請「長按」或「點擊右鍵」下方圖片進行儲存</p>
-            <div class="overflow-auto max-h-[60vh] border-2 border-emerald-500 rounded-lg">
-              <img src="${dataUrl}" class="w-full h-auto" alt="勞務報酬單">
-            </div>
-            <button type="button" onclick="location.reload()" class="mt-4 w-full px-4 py-3 bg-gray-100 text-gray-700 font-bold rounded-md hover:bg-gray-200 transition-colors shadow-sm">
-              完成並重新填寫
-            </button>
-          `;
-          
-          printTemplate.classList.add('hidden');
+          uploadString(storageRef, dataUrl, 'data_url').then(() => {
+            return getDownloadURL(storageRef);
+          }).then((imageUrl) => {
+            // 將基本文字資料與圖片網址寫入 Firestore
+            return addDoc(collection(db, "laborForms"), {
+              payeeName: pName,
+              payeeId: document.querySelector('input[name="payeeId"]').value,
+              taskContent: pTask,
+              totalAmount: Number(document.getElementById('totalAmount').value) || 0,
+              netAmount: finalNetAmount,
+              formImageUrl: imageUrl,
+              createdAt: serverTimestamp()
+            });
+          }).then(() => {
+            // 自動下載本機圖檔 (選用)
+            const link = document.createElement('a');
+            link.download = dlFileName;
+            link.href = dataUrl;
+            link.click();
+            
+            // 顯示成功並提供長按儲存備案
+            successModalBody.innerHTML = `
+              <h3 class="text-xl font-bold text-gray-800 mb-2">✅ 雲端上傳與產生成功</h3>
+              <p class="text-sm text-red-600 font-bold mb-4">若未自動下載，請「長按」或「右鍵」下方圖片儲存</p>
+              <div class="overflow-auto max-h-[60vh] border-2 border-emerald-500 rounded-lg">
+                <img src="${dataUrl}" class="w-full h-auto" alt="勞務報酬單">
+              </div>
+              <button type="button" onclick="location.reload()" class="mt-4 w-full px-4 py-3 bg-gray-100 text-gray-700 font-bold rounded-md hover:bg-gray-200 transition-colors shadow-sm">
+                完成並重新填寫
+              </button>
+            `;
+          }).catch(err => {
+            console.error("Firebase 上傳失敗:", err);
+            alert("雲端上傳發生錯誤，請檢查網路或系統設定！");
+            downloadImgBtn.innerHTML = originalText;
+            downloadImgBtn.disabled = false;
+          }).finally(() => {
+            printTemplate.classList.add('hidden');
+          });
+
         }).catch(err => {
           console.error("圖片產生失敗:", err);
           alert("產生圖片發生錯誤，請稍後再試！");

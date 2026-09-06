@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>綠寶石 - 勞報單管理後台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 font-sans min-h-screen">
+
+  <!-- 登入介面 -->
+  <div id="loginSection" class="flex items-center justify-center min-h-screen bg-gray-900">
+    <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md">
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">綠寶石管理後台</h1>
+        <p class="text-gray-500 text-sm mt-1">請登入以檢視勞務報酬單</p>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">管理員信箱</label>
+          <input type="email" id="adminEmail" class="mt-1 w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">密碼</label>
+          <input type="password" id="adminPwd" class="mt-1 w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
+        </div>
+        <button id="loginBtn" class="w-full bg-emerald-600 text-white font-bold py-2 px-4 rounded-md hover:bg-emerald-700 transition">登入</button>
+        <p id="loginError" class="text-red-500 text-sm text-center hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 儀表板介面 (預設隱藏) -->
+  <div id="dashboardSection" class="hidden flex-col min-h-screen">
+    <header class="bg-emerald-700 text-white p-4 flex justify-between items-center shadow-md">
+      <h1 class="text-xl font-bold">💎 綠寶石勞報單彙總儀表板</h1>
+      <button id="logoutBtn" class="bg-emerald-800 hover:bg-emerald-900 px-4 py-1.5 rounded text-sm transition">登出</button>
+    </header>
+    
+    <main class="flex-1 p-6">
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+        <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+          <h2 class="font-bold text-gray-700">最新收件列表</h2>
+          <button id="refreshBtn" class="text-sm bg-white border border-gray-300 px-3 py-1 rounded hover:bg-gray-100">重新整理</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-gray-100 text-gray-600 text-sm border-b">
+                <th class="p-3 whitespace-nowrap">提交時間</th>
+                <th class="p-3 whitespace-nowrap">姓名</th>
+                <th class="p-3 whitespace-nowrap">身分證字號</th>
+                <th class="p-3 whitespace-nowrap">勞務內容</th>
+                <th class="p-3 whitespace-nowrap text-right">實際支付金額</th>
+                <th class="p-3 whitespace-nowrap text-center">報表圖檔</th>
+              </tr>
+            </thead>
+            <tbody id="dataTableBody" class="text-sm divide-y divide-gray-200">
+              <tr><td colspan="6" class="p-8 text-center text-gray-500">資料載入中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    // ！！！請將下方替換為你的 Firebase Config ！！！
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGR_uUSDh5ZoEIMeRXe0fTAN7yz6H_W_g",
+      authDomain: "emerald-labor-form.firebaseapp.com",
+      projectId: "emerald-labor-form",
+      storageBucket: "emerald-labor-form.firebasestorage.app",
+      messagingSenderId: "197472404635",
+      appId: "1:197472404635:web:bd7a1482bfede4c0f4323e"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loginSection = document.getElementById('loginSection');
+    const dashboardSection = document.getElementById('dashboardSection');
+    const dataTableBody = document.getElementById('dataTableBody');
+
+    // 監聽登入狀態
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginSection.classList.add('hidden');
+        dashboardSection.classList.remove('hidden');
+        dashboardSection.classList.add('flex');
+        fetchData();
+      } else {
+        loginSection.classList.remove('hidden');
+        dashboardSection.classList.add('hidden');
+        dashboardSection.classList.remove('flex');
+      }
+    });
+
+    // 登入邏輯
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      const email = document.getElementById('adminEmail').value;
+      const pwd = document.getElementById('adminPwd').value;
+      signInWithEmailAndPassword(auth, email, pwd).catch(err => {
+        document.getElementById('loginError').textContent = "帳號或密碼錯誤";
+        document.getElementById('loginError').classList.remove('hidden');
+      });
+    });
+
+    // 登出邏輯
+    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+    document.getElementById('refreshBtn').addEventListener('click', fetchData);
+
+    // 拉取 Firestore 資料
+    async function fetchData() {
+      dataTableBody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-gray-500">資料更新中...</td></tr>';
+      try {
+        const q = query(collection(db, "laborForms"), orderBy("createdAt", "desc"));
+        const querySnapshot = await getDocs(q);
+        dataTableBody.innerHTML = '';
+        
+        if (querySnapshot.empty) {
+          dataTableBody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-gray-500">目前尚無收件紀錄</td></tr>';
+          return;
+        }
+
+        querySnapshot.forEach((doc) => {
+          const data = doc.data();
+          const dateStr = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleString('zh-TW') : '無時間紀錄';
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-gray-50 transition-colors";
+          tr.innerHTML = `
+            <td class="p-3 text-gray-500">${dateStr}</td>
+            <td class="p-3 font-bold text-gray-800">${data.payeeName}</td>
+            <td class="p-3">${data.payeeId}</td>
+            <td class="p-3">${data.taskContent}</td>
+            <td class="p-3 text-right font-bold text-emerald-600">NT$ ${data.netAmount.toLocaleString()}</td>
+            <td class="p-3 text-center">
+              <a href="${data.formImageUrl}" target="_blank" class="text-blue-600 hover:text-blue-800 font-bold underline bg-blue-50 px-3 py-1 rounded">檢視圖檔</a>
+            </td>
+          `;
+          dataTableBody.appendChild(tr);
+        });
+      } catch (error) {
+        console.error("讀取資料失敗:", error);
+        dataTableBody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-red-500">權限不足或讀取失敗，請確認 Firebase Rules 設定。</td></tr>';
+      }
+    }
+  </script>
+</body>
+</html>
