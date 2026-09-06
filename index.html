@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>綠寶石影藝有限公司 - 勞務報酬單</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 html2canvas 實現圖片下載功能 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 </head>
 <body class="bg-gray-50 py-8 px-4 sm:px-6 lg:px-8 font-sans min-h-screen">
@@ -261,7 +262,7 @@
     </div>
   </div>
 
-  <!-- 成功送出提示與下載 Modal -->
+  <!-- 成功送出提示 Modal -->
   <div id="submitSuccessModal" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
     <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl flex flex-col text-center" id="successModalBody">
       <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -394,7 +395,7 @@
 
   <script type="module">
     // ==========================================
-    // Firebase 初始化設定 (請替換為你的金鑰)
+    // Firebase 初始化設定 (將 Storage 移除，僅保留 Firestore)
     // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyCGR_uUSDh5ZoEIMeRXe0fTAN7yz6H_W_g",
@@ -407,11 +408,9 @@
 
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const storage = getStorage(app);
 
     // ==========================================
     // 原有前端表單與防呆邏輯
@@ -634,7 +633,7 @@
     canvas.addEventListener('touchmove', e => { if (!isDrawing) return; e.preventDefault(); ctx.lineTo(getPointerPos(e).x, getPointerPos(e).y); ctx.stroke(); }, { passive: false });
 
     // ==========================================
-    // 整合 Firebase 寫入與截圖列印邏輯
+    // 整合 Firestore 寫入與截圖邏輯 (將圖片以 Base64 直存資料庫)
     // ==========================================
     const successModal = document.getElementById('submitSuccessModal');
     
@@ -667,7 +666,6 @@
       const pName = document.querySelector('input[name="payeeName"]').value;
       const pTask = document.querySelector('input[name="taskContent"]').value;
       
-      // ... (DOM 寫入隱藏版面的邏輯)
       document.getElementById('pt-payeeName').textContent = pName;
       document.getElementById('pt-payeeId').textContent = document.querySelector('input[name="payeeId"]').value;
       document.getElementById('pt-birthDate').textContent = `${birthYear.value}年${birthMonth.value}月${birthDay.value}日`;
@@ -730,34 +728,28 @@
       printTemplate.classList.remove('hidden');
 
       setTimeout(() => {
-        html2canvas(printTemplate, { scale: 2, useCORS: true, backgroundColor: '#ffffff', windowWidth: 1000 }).then(canvas => {
-          const dataUrl = canvas.toDataURL('image/png');
-          const dlFileName = `${pTask || '勞務內容'}_${pName || '姓名'}.png`;
+        // 設定 JPEG 格式與 0.7 畫質，有效將圖檔控制在 1MB 以下，以符合 Firestore 單筆文件容量限制
+        html2canvas(printTemplate, { scale: 1.5, useCORS: true, backgroundColor: '#ffffff', windowWidth: 1000 }).then(canvas => {
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.7); 
+          const dlFileName = `${pTask || '勞務內容'}_${pName || '姓名'}.jpg`;
           
-          // 將產生的完整報表圖片上傳至 Firebase Storage
-          const storageRef = ref(storage, `forms/${Date.now()}_${dlFileName}`);
-          
-          uploadString(storageRef, dataUrl, 'data_url').then(() => {
-            return getDownloadURL(storageRef);
-          }).then((imageUrl) => {
-            // 將基本文字資料與圖片網址寫入 Firestore
-            return addDoc(collection(db, "laborForms"), {
-              payeeName: pName,
-              payeeId: document.querySelector('input[name="payeeId"]').value,
-              taskContent: pTask,
-              totalAmount: Number(document.getElementById('totalAmount').value) || 0,
-              netAmount: finalNetAmount,
-              formImageUrl: imageUrl,
-              createdAt: serverTimestamp()
-            });
+          // 將圖檔以 Base64 字串型態直接寫入 Firestore Database
+          addDoc(collection(db, "laborForms"), {
+            payeeName: pName,
+            payeeId: document.querySelector('input[name="payeeId"]').value,
+            taskContent: pTask,
+            totalAmount: Number(document.getElementById('totalAmount').value) || 0,
+            netAmount: finalNetAmount,
+            formImageData: dataUrl, // 直存 Database
+            createdAt: serverTimestamp()
           }).then(() => {
-            // 自動下載本機圖檔 (選用)
+            // 下載本機圖檔 (選用)
             const link = document.createElement('a');
             link.download = dlFileName;
             link.href = dataUrl;
             link.click();
             
-            // 顯示成功並提供長按儲存備案
+            // 顯示成功畫面
             successModalBody.innerHTML = `
               <h3 class="text-xl font-bold text-gray-800 mb-2">✅ 雲端上傳與產生成功</h3>
               <p class="text-sm text-red-600 font-bold mb-4">若未自動下載，請「長按」或「右鍵」下方圖片儲存</p>
@@ -769,8 +761,8 @@
               </button>
             `;
           }).catch(err => {
-            console.error("Firebase 上傳失敗:", err);
-            alert("雲端上傳發生錯誤，請檢查網路或系統設定！");
+            console.error("Firebase 寫入失敗:", err);
+            alert("雲端寫入發生錯誤，請檢查 Database 容量或網路設定！");
             downloadImgBtn.innerHTML = originalText;
             downloadImgBtn.disabled = false;
           }).finally(() => {
