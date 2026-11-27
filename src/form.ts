@@ -248,22 +248,41 @@ document.addEventListener('DOMContentLoaded', () => {
       resetImage();
     });
 
+    const ALLOWED_IMAGE_TYPES = new Set([
+      'image/jpeg',
+      'image/png',
+      'image/webp',
+      'image/heic',
+      'image/heif',
+    ]);
+    const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
+
     inputEl.addEventListener('change', function () {
-      if (this.files && this.files.length > 0 && this.files[0].type.startsWith('image/')) {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const result = e.target?.result;
-          if (typeof result === 'string') {
-            previewEl.src = result;
-            previewEl.classList.remove('hidden');
-            placeholderEl.classList.add('hidden');
-            clearBtnEl.classList.remove('hidden');
-            boxEl.classList.remove('border-dashed', 'bg-slate-50');
-            boxEl.classList.add('border-solid', 'border-emerald-500', 'bg-white');
-          }
-        };
-        reader.readAsDataURL(this.files[0]);
+      if (!this.files || this.files.length === 0) return;
+      const file = this.files[0];
+      if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+        showToast('僅支援上傳 JPG、PNG、WebP 或 HEIC 圖片格式。', 'error');
+        resetImage();
+        return;
       }
+      if (file.size > MAX_IMAGE_BYTES) {
+        showToast('單張圖片大小請勿超過 10 MB。', 'error');
+        resetImage();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result;
+        if (typeof result === 'string' && result.startsWith('data:image/')) {
+          previewEl.src = result;
+          previewEl.classList.remove('hidden');
+          placeholderEl.classList.add('hidden');
+          clearBtnEl.classList.remove('hidden');
+          boxEl.classList.remove('border-dashed', 'bg-slate-50');
+          boxEl.classList.add('border-solid', 'border-emerald-500', 'bg-white');
+        }
+      };
+      reader.readAsDataURL(file);
     });
 
     return resetImage;
@@ -593,7 +612,7 @@ document.addEventListener('DOMContentLoaded', () => {
       else ptUnionBox.classList.add('hidden');
     }
 
-    const originalText = downloadImgBtn.innerHTML;
+    const originalText = downloadImgBtn.textContent || '產生並上傳';
     downloadImgBtn.textContent = '雲端上傳中...';
     downloadImgBtn.disabled = true;
 
@@ -608,7 +627,9 @@ document.addEventListener('DOMContentLoaded', () => {
       })
         .then((renderedCanvas) => {
           const dataUrl = renderedCanvas.toDataURL('image/jpeg', 0.7);
-          const dlFileName = `${pTask || '勞務內容'}_${pName || '姓名'}.jpg`;
+          const safeTask = (pTask || '勞務內容').replace(/[\\/:*?"<>|]/g, '_');
+          const safeName = (pName || '姓名').replace(/[\\/:*?"<>|]/g, '_');
+          const dlFileName = `${safeTask}_${safeName}.jpg`;
 
           return addDoc(collection(db, 'laborForms'), {
             payeeName: pName,
@@ -674,7 +695,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .catch((err) => {
               console.error('Firebase 寫入失敗:', err);
               showToast('雲端寫入發生錯誤，請檢查網路或資料庫設定。', 'error');
-              downloadImgBtn.innerHTML = originalText;
+              downloadImgBtn.textContent = originalText;
               downloadImgBtn.disabled = false;
             })
             .finally(() => {
@@ -685,7 +706,7 @@ document.addEventListener('DOMContentLoaded', () => {
           console.error('圖片產生失敗:', err);
           showToast('產生圖片發生錯誤，請稍後再試。', 'error');
           printTemplate.classList.add('hidden');
-          downloadImgBtn.innerHTML = originalText;
+          downloadImgBtn.textContent = originalText;
           downloadImgBtn.disabled = false;
         });
     }, 300);
