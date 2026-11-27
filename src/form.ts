@@ -40,7 +40,7 @@ const BANK_DICTIONARY: Record<string, string> = {
 };
 
 const LAST_SUBMIT_KEY = 'emerald_last_submit_time';
-const COOLDOWN_MS = 5 * 60 * 1000;
+const COOLDOWN_MS = 30 * 1000; // 30 秒防重複提交冷卻時間
 
 document.addEventListener('DOMContentLoaded', () => {
   initPWA({
@@ -473,10 +473,13 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
 
     const lastSubmit = localStorage.getItem(LAST_SUBMIT_KEY);
-    if (lastSubmit && Date.now() - parseInt(lastSubmit, 10) < COOLDOWN_MS) {
-      const timeLeft = Math.ceil((COOLDOWN_MS - (Date.now() - parseInt(lastSubmit, 10))) / 1000 / 60);
-      showToast(`送出頻率過高，為避免重複提交，請等待 ${timeLeft} 分鐘後再試。`, 'error');
-      return;
+    if (lastSubmit) {
+      const elapsed = Date.now() - parseInt(lastSubmit, 10);
+      if (elapsed < COOLDOWN_MS) {
+        const secondsLeft = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
+        showToast(`送出頻率過高，為避免重複提交，請等待 ${secondsLeft} 秒後再試。`, 'error');
+        return;
+      }
     }
 
     if (!birthYear.value || !birthMonth.value || !birthDay.value) {
