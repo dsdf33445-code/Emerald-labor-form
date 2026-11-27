@@ -469,8 +469,8 @@ document.addEventListener('DOMContentLoaded', () => {
     matrixTableBody.innerHTML = pagePeople
       .map((person) => {
         const addressHtml = person.address
-          ? `<div class="flex items-start justify-between gap-1.5">
-               <span class="text-slate-700 leading-snug break-words">${escapeHtml(person.address)}</span>
+          ? `<div class="flex items-center justify-between gap-1.5 min-w-0">
+               <span class="text-slate-700 whitespace-nowrap truncate" title="${escapeHtml(person.address)}">${escapeHtml(person.address)}</span>
                <button type="button" data-action="edit-address" data-person="${escapeHtml(person.personKey)}" title="編輯戶籍地址" class="shrink-0 text-slate-400 hover:text-emerald-700 p-0.5 transition-colors">
                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                </button>
