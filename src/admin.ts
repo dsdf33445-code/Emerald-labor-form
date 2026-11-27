@@ -46,8 +46,10 @@ interface PersonRow {
 }
 
 type AmountMode = 'net' | 'gross';
+type DashboardView = 'matrix' | 'detail';
 
 const PAGE_SIZE = 30;
+const DETAIL_PAGE_SIZE = 20;
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 
 function escapeHtml(value: string): string {
@@ -70,6 +72,16 @@ function formatMonthLabel(month: number): string {
 function formatRocYearLabel(year: number): string {
   const roc = year - 1911;
   return roc > 0 ? `民國 ${roc} 年 (${year})` : `${year} 年`;
+}
+
+function formatDateTime(date: Date | null): string {
+  if (!date) return '—';
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  return `${y}/${m}/${d} ${hh}:${mm}`;
 }
 
 function getRecordDate(raw: Record<string, unknown>): Date | null {
@@ -122,6 +134,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const loginBtn = document.getElementById('loginBtn') as HTMLButtonElement;
   const loginError = document.getElementById('loginError') as HTMLElement;
   const logoutBtn = document.getElementById('logoutBtn') as HTMLButtonElement;
+
+  // Page Switcher DOM
+  const tabMatrixBtn = document.getElementById('tabMatrixBtn') as HTMLButtonElement;
+  const tabDetailBtn = document.getElementById('tabDetailBtn') as HTMLButtonElement;
+  const tabDetailCount = document.getElementById('tabDetailCount') as HTMLElement;
+  const matrixPage = document.getElementById('matrixPage') as HTMLElement;
+  const detailPage = document.getElementById('detailPage') as HTMLElement;
+
+  // Detail List Page DOM
+  const detailSummaryLabel = document.getElementById('detailSummaryLabel') as HTMLElement;
+  const detailRefreshBtn = document.getElementById('detailRefreshBtn') as HTMLButtonElement;
+  const detailYearFilter = document.getElementById('detailYearFilter') as HTMLSelectElement;
+  const detailSearchInput = document.getElementById('detailSearchInput') as HTMLInputElement;
+  const detailClearSearchBtn = document.getElementById('detailClearSearchBtn') as HTMLButtonElement;
+  const detailTableBody = document.getElementById('detailTableBody') as HTMLElement;
+  const detailMobileList = document.getElementById('detailMobileList') as HTMLElement;
+  const detailPageInfo = document.getElementById('detailPageInfo') as HTMLElement;
+  const detailPrevPageBtn = document.getElementById('detailPrevPageBtn') as HTMLButtonElement;
+  const detailNextPageBtn = document.getElementById('detailNextPageBtn') as HTMLButtonElement;
 
   // Controls DOM
   const matrixTitle = document.getElementById('matrixTitle') as HTMLElement;
@@ -178,6 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const confirmDeleteBtn = document.getElementById('confirmDeleteBtn') as HTMLButtonElement;
 
   // State
+  let activeView: DashboardView = window.location.hash === '#detail' ? 'detail' : 'matrix';
   let allRecords: LaborFormRecord[] = [];
   let recordMap = new Map<string, LaborFormRecord>();
   let groupedPeople: PersonRow[] = [];
@@ -186,6 +218,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let searchKeyword = '';
   let amountMode: AmountMode = 'net';
   let currentPage = 1;
+  let detailSelectedYear = 'ALL';
+  let detailSearchKeyword = '';
+  let detailFilteredRecords: LaborFormRecord[] = [];
+  let detailCurrentPage = 1;
   let activeModalPersonKey: string | null = null;
   let activeModalMonth: number | null = null;
   let deleteTargetId: string | null = null;
@@ -234,6 +270,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
   logoutBtn.addEventListener('click', () => signOut(auth));
   refreshBtn.addEventListener('click', () => fetchData());
+  detailRefreshBtn.addEventListener('click', () => fetchData());
+
+  // --- Page Switcher (人員月度彙總 / 收件明細列表) ---
+  const TAB_ACTIVE_CLASS =
+    'flex-1 sm:flex-none min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white shadow-xs transition-colors whitespace-nowrap inline-flex items-center justify-center gap-2';
+  const TAB_INACTIVE_CLASS =
+    'flex-1 sm:flex-none min-h-[42px] px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors whitespace-nowrap inline-flex items-center justify-center gap-2';
+
+  function setActiveView(view: DashboardView, updateHash = true): void {
+    activeView = view;
+    const isMatrix = view === 'matrix';
+
+    matrixPage.classList.toggle('hidden', !isMatrix);
+    detailPage.classList.toggle('hidden', isMatrix);
+
+    tabMatrixBtn.className = isMatrix ? TAB_ACTIVE_CLASS : TAB_INACTIVE_CLASS;
+    tabDetailBtn.className = isMatrix ? TAB_INACTIVE_CLASS : TAB_ACTIVE_CLASS;
+    tabMatrixBtn.setAttribute('aria-pressed', String(isMatrix));
+    tabDetailBtn.setAttribute('aria-pressed', String(!isMatrix));
+
+    if (updateHash) {
+      const targetHash = isMatrix ? '#matrix' : '#detail';
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, '', targetHash);
+      }
+    }
+  }
+
+  tabMatrixBtn.addEventListener('click', () => setActiveView('matrix'));
+  tabDetailBtn.addEventListener('click', () => setActiveView('detail'));
+  window.addEventListener('hashchange', () => {
+    setActiveView(window.location.hash === '#detail' ? 'detail' : 'matrix', false);
+  });
+  setActiveView(activeView, false);
 
   // --- Amount Mode Toggle ---
   const syncModeButtons = () => {
@@ -295,6 +365,27 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
     yearFilter.value = selectedYear;
+
+    // Also sync detail page year filter options
+    detailYearFilter.innerHTML = '';
+    const detailAllOpt = document.createElement('option');
+    detailAllOpt.value = 'ALL';
+    detailAllOpt.textContent = '全部年度';
+    detailYearFilter.appendChild(detailAllOpt);
+
+    Array.from(yearSet)
+      .sort((a, b) => b - a)
+      .forEach((y) => {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = formatRocYearLabel(y);
+        detailYearFilter.appendChild(opt);
+      });
+
+    if (detailSelectedYear !== 'ALL' && !yearSet.has(Number(detailSelectedYear))) {
+      detailSelectedYear = 'ALL';
+    }
+    detailYearFilter.value = detailSelectedYear;
   }
 
   yearFilter.addEventListener('change', () => {
@@ -330,6 +421,43 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentPage < totalPages) {
       currentPage++;
       renderMatrix();
+    }
+  });
+
+  // --- Detail List Filters & Pagination ---
+  detailYearFilter.addEventListener('change', () => {
+    detailSelectedYear = detailYearFilter.value;
+    detailCurrentPage = 1;
+    renderDetailList();
+  });
+
+  detailSearchInput.addEventListener('input', () => {
+    detailSearchKeyword = detailSearchInput.value.toLowerCase().trim();
+    detailClearSearchBtn.classList.toggle('hidden', !detailSearchKeyword);
+    detailCurrentPage = 1;
+    renderDetailList();
+  });
+
+  detailClearSearchBtn.addEventListener('click', () => {
+    detailSearchKeyword = '';
+    detailSearchInput.value = '';
+    detailClearSearchBtn.classList.add('hidden');
+    detailCurrentPage = 1;
+    renderDetailList();
+  });
+
+  detailPrevPageBtn.addEventListener('click', () => {
+    if (detailCurrentPage > 1) {
+      detailCurrentPage--;
+      renderDetailList();
+    }
+  });
+
+  detailNextPageBtn.addEventListener('click', () => {
+    const totalPages = Math.ceil(detailFilteredRecords.length / DETAIL_PAGE_SIZE) || 1;
+    if (detailCurrentPage < totalPages) {
+      detailCurrentPage++;
+      renderDetailList();
     }
   });
 
@@ -642,6 +770,138 @@ document.addEventListener('DOMContentLoaded', () => {
     nextPageBtn.disabled = currentPage >= totalPages;
   }
 
+  // --- Detail List Page Rendering (提交時間、姓名、身分證字號、勞務內容、實際支付金額、報表圖檔、操作) ---
+  function renderDetailList(): void {
+    const yearScoped =
+      detailSelectedYear === 'ALL'
+        ? allRecords
+        : allRecords.filter((r) => String(r.yearNum) === detailSelectedYear);
+
+    detailFilteredRecords = !detailSearchKeyword
+      ? yearScoped
+      : yearScoped.filter(
+          (r) =>
+            r.payeeName.toLowerCase().includes(detailSearchKeyword) ||
+            r.payeeId.toLowerCase().includes(detailSearchKeyword) ||
+            r.taskContent.toLowerCase().includes(detailSearchKeyword) ||
+            r.address.toLowerCase().includes(detailSearchKeyword)
+        );
+
+    const netSum = detailFilteredRecords.reduce((acc, r) => acc + (r.netAmount || 0), 0);
+    const yearText =
+      detailSelectedYear === 'ALL'
+        ? '全部年度'
+        : formatRocYearLabel(Number(detailSelectedYear));
+    detailSummaryLabel.textContent = `${yearText} · 共 ${detailFilteredRecords.length.toLocaleString('zh-TW')} 筆 · 實付合計 ${formatAmount(netSum)}`;
+    tabDetailCount.textContent = allRecords.length > 0 ? `(${allRecords.length})` : '';
+
+    if (detailFilteredRecords.length === 0) {
+      detailTableBody.innerHTML =
+        '<tr><td colspan="7" class="px-4 py-12 text-center text-sm text-slate-500">查無符合條件的收件明細資料</td></tr>';
+      detailMobileList.innerHTML =
+        '<div class="p-8 text-center text-sm text-slate-500">查無符合條件的收件明細資料</div>';
+      detailPageInfo.textContent = '第 1 / 1 頁 · 共 0 筆';
+      detailPrevPageBtn.disabled = true;
+      detailNextPageBtn.disabled = true;
+      return;
+    }
+
+    const totalPages = Math.ceil(detailFilteredRecords.length / DETAIL_PAGE_SIZE);
+    if (detailCurrentPage > totalPages) detailCurrentPage = totalPages;
+    const startIndex = (detailCurrentPage - 1) * DETAIL_PAGE_SIZE;
+    const pageRecords = detailFilteredRecords.slice(startIndex, startIndex + DETAIL_PAGE_SIZE);
+
+    detailTableBody.innerHTML = pageRecords
+      .map((item) => {
+        const hasImage = isSafeRasterImageDataUrl(item.formImageData);
+        const taskText = item.taskContent.trim() || '—';
+        const timeStr = formatDateTime(item.dateObj);
+        return `
+          <tr class="hover:bg-slate-50/90 transition-colors">
+            <td class="px-3 py-3 whitespace-nowrap text-center font-mono tabular-nums text-xs text-slate-600 border-r border-slate-200">
+              ${escapeHtml(timeStr)}
+            </td>
+            <td class="px-3 py-3 text-center font-semibold text-slate-900 border-r border-slate-200 truncate" title="${escapeHtml(item.payeeName || '未命名')}">
+              ${escapeHtml(item.payeeName || '未命名')}
+            </td>
+            <td class="px-3 py-3 whitespace-nowrap text-center font-mono tabular-nums text-xs text-slate-700 border-r border-slate-200">
+              ${escapeHtml(item.payeeId || '—')}
+            </td>
+            <td class="px-3 py-3 text-left text-xs sm:text-sm text-slate-700 break-words leading-relaxed border-r border-slate-200">
+              ${escapeHtml(taskText)}
+            </td>
+            <td class="px-3 py-3 whitespace-nowrap text-right font-mono tabular-nums font-bold text-emerald-700 border-r border-slate-200">
+              ${formatAmount(item.netAmount)}
+            </td>
+            <td class="px-2 py-2.5 text-center border-r border-slate-200">
+              ${
+                hasImage
+                  ? `<button type="button" data-detail-action="view" data-id="${escapeHtml(item.id)}" class="min-h-[34px] px-3 py-1 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors whitespace-nowrap">
+                       檢視圖檔
+                     </button>`
+                  : `<span class="text-xs text-slate-400">無圖檔</span>`
+              }
+            </td>
+            <td class="px-2 py-2.5 text-center">
+              <button type="button" data-detail-action="delete" data-id="${escapeHtml(item.id)}" class="min-h-[34px] px-3 py-1 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors whitespace-nowrap">
+                刪除
+              </button>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    detailMobileList.innerHTML = pageRecords
+      .map((item) => {
+        const hasImage = isSafeRasterImageDataUrl(item.formImageData);
+        const taskText = item.taskContent.trim() || '未填寫勞務內容';
+        const timeStr = formatDateTime(item.dateObj);
+        return `
+          <article class="p-4 bg-white space-y-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h3 class="text-base font-bold text-slate-900 truncate">${escapeHtml(item.payeeName || '未命名')}</h3>
+                <div class="text-xs text-slate-500 font-mono tabular-nums mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <span>${escapeHtml(item.payeeId || '無身分證字號')}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>${escapeHtml(timeStr)}</span>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-[11px] text-slate-500">實際支付</div>
+                <div class="text-base font-bold font-mono tabular-nums text-emerald-700">${formatAmount(item.netAmount)}</div>
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-700 leading-relaxed break-words bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+              <span class="text-slate-400 mr-1.5">勞務內容</span>${escapeHtml(taskText)}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+              ${
+                hasImage
+                  ? `<button type="button" data-detail-action="view" data-id="${escapeHtml(item.id)}" class="min-h-[44px] px-3 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors">
+                       檢視圖檔
+                     </button>`
+                  : `<span class="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-400 bg-slate-100 rounded-lg inline-flex items-center justify-center">
+                       無報表圖檔
+                     </span>`
+              }
+              <button type="button" data-detail-action="delete" data-id="${escapeHtml(item.id)}" class="min-h-[44px] px-3 py-2 text-xs font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors">
+                刪除
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join('');
+
+    detailPageInfo.textContent = `第 ${detailCurrentPage} / ${totalPages} 頁 · 共 ${detailFilteredRecords.length} 筆`;
+    detailPrevPageBtn.disabled = detailCurrentPage <= 1;
+    detailNextPageBtn.disabled = detailCurrentPage >= totalPages;
+  }
+
   // --- Person / Month Detail Modal ---
   function openPersonRecordsModal(personKey: string, month: number | null): void {
     const person = personMap.get(personKey);
@@ -879,6 +1139,20 @@ document.addEventListener('DOMContentLoaded', () => {
   matrixTableBody.addEventListener('click', handleMatrixClick);
   mobilePersonList.addEventListener('click', handleMatrixClick);
 
+  // --- Event Delegation on Detail Table & Mobile Cards ---
+  const handleDetailClick = (e: Event) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-detail-action]');
+    if (!btn) return;
+    const action = btn.dataset.detailAction;
+    const id = btn.dataset.id;
+    if (!id) return;
+    if (action === 'view') openImageModal(id);
+    else if (action === 'delete') openDeleteModal(id);
+  };
+
+  detailTableBody.addEventListener('click', handleDetailClick);
+  detailMobileList.addEventListener('click', handleDetailClick);
+
   // --- Excel CSV Export (exact 1-12月份 + 合計 layout) ---
   exportCsvBtn.addEventListener('click', () => {
     if (groupedPeople.length === 0) {
@@ -953,6 +1227,10 @@ document.addEventListener('DOMContentLoaded', () => {
       '<tr><td colspan="16" class="px-4 py-12 text-center text-sm text-slate-500">資料載入中...</td></tr>';
     mobilePersonList.innerHTML =
       '<div class="p-8 text-center text-sm text-slate-500">資料載入中...</div>';
+    detailTableBody.innerHTML =
+      '<tr><td colspan="7" class="px-4 py-12 text-center text-sm text-slate-500">資料載入中...</td></tr>';
+    detailMobileList.innerHTML =
+      '<div class="p-8 text-center text-sm text-slate-500">資料載入中...</div>';
 
     try {
       const q = query(collection(db, 'laborForms'), orderBy('createdAt', 'desc'));
@@ -985,12 +1263,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
       rebuildYearOptions();
       currentPage = 1;
+      detailCurrentPage = 1;
       rebuildAndRender();
+      renderDetailList();
     } catch (error) {
       console.error('讀取資料失敗:', error);
       matrixTableBody.innerHTML =
         '<tr><td colspan="16" class="px-4 py-12 text-center text-sm text-red-600">權限不足或讀取失敗，請確認 Firebase Rules 與網路連線。</td></tr>';
       mobilePersonList.innerHTML =
+        '<div class="p-8 text-center text-sm text-red-600">權限不足或讀取失敗，請確認 Firebase Rules 與網路連線。</div>';
+      detailTableBody.innerHTML =
+        '<tr><td colspan="7" class="px-4 py-12 text-center text-sm text-red-600">權限不足或讀取失敗，請確認 Firebase Rules 與網路連線。</td></tr>';
+      detailMobileList.innerHTML =
         '<div class="p-8 text-center text-sm text-red-600">權限不足或讀取失敗，請確認 Firebase Rules 與網路連線。</div>';
     }
   }
