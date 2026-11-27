@@ -51,7 +51,7 @@
 
     <!-- 單列頂部導覽列 -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 safe-top">
-      <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <div class="w-full max-w-[1920px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-4">
         <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
           綠寶石勞報單彙總儀表板
         </h1>
@@ -76,7 +76,7 @@
       </div>
     </header>
 
-    <main class="flex-1 max-w-[1600px] mx-auto w-full px-3 sm:px-6 py-5 space-y-5">
+    <main class="flex-1 w-full max-w-[1920px] mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-5">
 
       <!-- KPI 摘要條 -->
       <section aria-label="年度彙總摘要" class="bg-white rounded-xl border border-slate-200 overflow-hidden">
@@ -159,38 +159,56 @@
           </div>
         </div>
 
-        <!-- 桌機版 Excel 風格矩陣表格 (姓名、身分證號、戶籍地址、1月份~12月份、合計) -->
-        <div class="hidden md:block overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[1380px]">
+        <!-- 桌機版 Excel 風格矩陣表格 (全寬自適應，無左右捲軸) -->
+        <div class="hidden lg:block w-full">
+          <table class="w-full table-fixed border-collapse">
+            <colgroup>
+              <col class="w-[5.8%]" />
+              <col class="w-[7.8%]" />
+              <col class="w-[15.4%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[5.35%]" />
+              <col class="w-[6.8%]" />
+            </colgroup>
             <thead>
-              <tr class="bg-slate-100/90 text-slate-700 text-xs font-semibold border-b border-slate-300 text-center">
-                <th class="sticky left-0 z-20 bg-slate-100 px-3.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[104px]">姓名</th>
-                <th class="px-3.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[116px]">身分證號</th>
-                <th class="px-3.5 py-3 whitespace-nowrap text-center border-r border-slate-300 min-w-[230px]">戶籍地址</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">01月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">02月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">03月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">04月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">05月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">06月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">07月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">08月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">09月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">10月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-200 min-w-[84px]">11月</th>
-                <th class="px-2.5 py-3 whitespace-nowrap text-center border-r border-slate-300 min-w-[84px]">12月</th>
-                <th class="sticky right-0 z-20 bg-emerald-50 text-emerald-900 px-3.5 py-3 whitespace-nowrap text-center border-l border-emerald-200 min-w-[110px]">合計</th>
+              <tr class="bg-slate-100/90 text-slate-700 text-[11px] xl:text-xs font-semibold border-b border-slate-300 text-center">
+                <th class="px-1.5 xl:px-2 py-3 whitespace-nowrap text-center border-r border-slate-200">姓名</th>
+                <th class="px-1.5 xl:px-2 py-3 whitespace-nowrap text-center border-r border-slate-200">身分證號</th>
+                <th class="px-2 xl:px-3 py-3 whitespace-nowrap text-center border-r border-slate-300">戶籍地址</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">01月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">02月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">03月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">04月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">05月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">06月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">07月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">08月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">09月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">10月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-200">11月</th>
+                <th class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-center border-r border-slate-300">12月</th>
+                <th class="bg-emerald-50 text-emerald-900 px-1.5 xl:px-2 py-3 whitespace-nowrap text-center border-l border-emerald-200">合計</th>
               </tr>
             </thead>
-            <tbody id="matrixTableBody" class="text-sm divide-y divide-slate-200">
+            <tbody id="matrixTableBody" class="text-xs xl:text-sm divide-y divide-slate-200">
               <tr><td colspan="16" class="px-4 py-12 text-center text-sm text-slate-500">資料載入中...</td></tr>
             </tbody>
             <tfoot id="matrixTableFoot"></tfoot>
           </table>
         </div>
 
-        <!-- 手機版：每月總計橫向條 + 人員卡片列表 -->
-        <div class="md:hidden">
+        <!-- 手機／平板版：每月總計橫向條 + 人員卡片列表 -->
+        <div class="lg:hidden">
           <div class="px-4 py-3 bg-slate-50 border-b border-slate-200">
             <div class="text-xs font-semibold text-slate-600 mb-2">每月勞報金額合計（左右滑動檢視 01月～12月）</div>
             <div id="mobileMonthlyStrip" class="flex gap-2 overflow-x-auto pb-1"></div>

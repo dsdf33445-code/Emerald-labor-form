@@ -482,17 +482,17 @@ document.addEventListener('DOMContentLoaded', () => {
           const amt = getBucketAmount(bucket);
           const rightBorder = m === 12 ? 'border-slate-300' : 'border-slate-200';
           if (!bucket || bucket.records.length === 0) {
-            return `<td class="px-2.5 py-2.5 text-right font-mono tabular-nums text-xs text-slate-300 border-r ${rightBorder}"></td>`;
+            return `<td class="px-1 py-2 text-right font-mono tabular-nums text-[11px] xl:text-xs text-slate-300 border-r ${rightBorder}"></td>`;
           }
           return `
-            <td class="px-1.5 py-1.5 text-right border-r ${rightBorder}">
+            <td class="px-0.5 xl:px-1 py-1.5 text-right border-r ${rightBorder}">
               <button
                 type="button"
                 data-action="open-month"
                 data-person="${escapeHtml(person.personKey)}"
                 data-month="${m}"
                 title="點擊檢視 ${escapeHtml(person.payeeName)} ${formatMonthLabel(m)}報表 (${bucket.records.length} 筆)"
-                class="w-full text-right px-1.5 py-1 rounded hover:bg-emerald-50 hover:text-emerald-800 font-mono tabular-nums text-xs font-medium text-slate-800 transition-colors whitespace-nowrap"
+                class="w-full text-right px-1 xl:px-1.5 py-1 rounded hover:bg-emerald-50 hover:text-emerald-800 font-mono tabular-nums text-[11px] xl:text-xs font-medium text-slate-800 transition-colors whitespace-nowrap"
               >
                 ${formatAmount(amt)}
               </button>
@@ -502,21 +502,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return `
           <tr class="group hover:bg-slate-50/90 transition-colors">
-            <td class="sticky left-0 z-10 bg-white group-hover:bg-slate-50 px-3.5 py-2.5 whitespace-nowrap text-center border-r border-slate-200">
+            <td class="px-1.5 xl:px-2 py-2.5 text-center border-r border-slate-200">
               <button
                 type="button"
                 data-action="open-person"
                 data-person="${escapeHtml(person.personKey)}"
-                class="font-semibold text-slate-900 hover:text-emerald-700 transition-colors text-center"
+                class="font-semibold text-xs xl:text-sm text-slate-900 hover:text-emerald-700 transition-colors text-center truncate max-w-full"
                 title="檢視 ${escapeHtml(person.payeeName)} 全部勞報單 (${person.records.length} 筆)"
               >
                 ${escapeHtml(person.payeeName)}
               </button>
             </td>
-            <td class="px-3.5 py-2.5 whitespace-nowrap text-center font-mono tabular-nums text-xs text-slate-700 border-r border-slate-200">${escapeHtml(person.payeeId || '—')}</td>
-            <td class="px-3.5 py-2.5 text-xs border-r border-slate-300 max-w-[280px]">${addressHtml}</td>
+            <td class="px-1 xl:px-2 py-2.5 whitespace-nowrap text-center font-mono tabular-nums text-[11px] xl:text-xs text-slate-700 border-r border-slate-200 truncate" title="${escapeHtml(person.payeeId || '')}">${escapeHtml(person.payeeId || '—')}</td>
+            <td class="px-2 xl:px-3 py-2 text-[11px] xl:text-xs border-r border-slate-300">${addressHtml}</td>
             ${monthCells}
-            <td class="sticky right-0 z-10 bg-emerald-50/60 group-hover:bg-emerald-50 px-3.5 py-2.5 whitespace-nowrap text-right font-mono tabular-nums text-sm font-bold text-emerald-800 border-l border-emerald-200">
+            <td class="bg-emerald-50/60 group-hover:bg-emerald-50 px-1.5 xl:px-2.5 py-2.5 whitespace-nowrap text-right font-mono tabular-nums text-xs xl:text-sm font-bold text-emerald-800 border-l border-emerald-200">
               <button
                 type="button"
                 data-action="open-person"
@@ -536,18 +536,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const footerMonthCells = MONTHS.map((m) => {
       const val = colMonthTotals[m];
       const rightBorder = m === 12 ? 'border-slate-300' : 'border-slate-200';
-      return `<td class="px-2.5 py-3 whitespace-nowrap text-right font-mono tabular-nums text-xs font-bold ${
+      return `<td class="px-1 xl:px-1.5 py-3 whitespace-nowrap text-right font-mono tabular-nums text-[11px] xl:text-xs font-bold ${
         val > 0 ? 'text-slate-900' : 'text-slate-400'
       } border-r ${rightBorder}">${val > 0 ? formatAmount(val) : '—'}</td>`;
     }).join('');
 
     matrixTableFoot.innerHTML = `
       <tr class="bg-slate-100 border-t-2 border-slate-300 font-bold text-slate-900">
-        <td colspan="3" class="sticky left-0 z-10 bg-slate-100 px-3.5 py-3 text-xs sm:text-sm text-slate-800 border-r border-slate-300 whitespace-nowrap text-center">
+        <td colspan="3" class="px-2 xl:px-3 py-3 text-xs text-slate-800 border-r border-slate-300 whitespace-nowrap text-center">
           每月合計（共 ${groupedPeople.length} 人）
         </td>
         ${footerMonthCells}
-        <td class="sticky right-0 z-10 bg-emerald-100 px-3.5 py-3 whitespace-nowrap text-right font-mono tabular-nums text-sm font-bold text-emerald-900 border-l border-emerald-300">
+        <td class="bg-emerald-100 px-1.5 xl:px-2.5 py-3 whitespace-nowrap text-right font-mono tabular-nums text-xs xl:text-sm font-bold text-emerald-900 border-l border-emerald-300">
           ${formatAmount(grandTotal)}
         </td>
       </tr>
