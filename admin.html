@@ -1,356 +1,296 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>綠寶石 - 勞報單管理後台</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>綠寶石勞報單彙總儀表板</title>
+  <meta name="description" content="綠寶石影藝有限公司勞務報酬單彙總、姓名身分證戶籍地址查詢與每月金額自動統計儀表板" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="綠寶石勞報單" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
 </head>
-<body class="bg-gray-100 font-sans min-h-screen">
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
 
   <!-- 登入介面 -->
-  <div id="loginSection" class="flex items-center justify-center min-h-screen bg-gray-900">
-    <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-md">
-      <div class="text-center mb-6">
-        <h1 class="text-2xl font-bold text-gray-800">綠寶石管理後台</h1>
-        <p class="text-gray-500 text-sm mt-1">請登入以檢視勞務報酬單</p>
+  <div id="loginSection" class="flex items-center justify-center min-h-screen px-4 py-10 bg-slate-100">
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 w-full max-w-md shadow-sm">
+      <div class="mb-6">
+        <p class="text-xs font-medium text-emerald-700">綠寶石影藝有限公司</p>
+        <h1 class="text-2xl font-bold text-slate-900 mt-1">勞報單管理後台</h1>
+        <p class="text-slate-500 text-sm mt-1">請使用管理員帳號登入以檢視與統計勞務報酬單</p>
       </div>
-      <div class="space-y-4">
+      <form id="loginForm" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium text-gray-700">管理員信箱</label>
-          <input type="email" id="adminEmail" class="mt-1 w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
+          <label for="adminEmail" class="block text-sm font-medium text-slate-700 mb-1">管理員信箱</label>
+          <input type="email" id="adminEmail" required autocomplete="username" placeholder="admin@example.com" class="w-full min-h-[46px] border border-slate-300 rounded-lg py-2.5 px-3.5 text-base bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700">密碼</label>
-          <input type="password" id="adminPwd" class="mt-1 w-full border border-gray-300 rounded-md py-2 px-3 focus:ring-emerald-500 focus:border-emerald-500" />
+          <label for="adminPwd" class="block text-sm font-medium text-slate-700 mb-1">密碼</label>
+          <input type="password" id="adminPwd" required autocomplete="current-password" placeholder="請輸入密碼" class="w-full min-h-[46px] border border-slate-300 rounded-lg py-2.5 px-3.5 text-base bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
         </div>
-        <button id="loginBtn" class="w-full bg-emerald-600 text-white font-bold py-2 px-4 rounded-md hover:bg-emerald-700 transition">登入</button>
-        <p id="loginError" class="text-red-500 text-sm text-center hidden"></p>
+        <button type="submit" id="loginBtn" class="w-full min-h-[48px] bg-emerald-600 text-white font-semibold py-2.5 px-4 rounded-xl hover:bg-emerald-700 transition-colors">
+          登入後台
+        </button>
+        <p id="loginError" class="text-red-600 text-sm text-center hidden"></p>
+      </form>
+      <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+        <a href="/" class="text-sm text-slate-500 hover:text-emerald-700 transition-colors">返回勞務報酬單填寫頁</a>
       </div>
     </div>
   </div>
 
   <!-- 儀表板介面 -->
   <div id="dashboardSection" class="hidden flex-col min-h-screen">
-    <header class="bg-emerald-700 text-white p-4 flex justify-between items-center shadow-md">
-      <h1 class="text-xl font-bold">💎 綠寶石勞報單彙總儀表板</h1>
-      <button id="logoutBtn" class="bg-emerald-800 hover:bg-emerald-900 px-4 py-1.5 rounded text-sm transition">登出</button>
+
+    <!-- 單列頂部導覽列 -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 safe-top">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+          綠寶石勞報單彙總儀表板
+        </h1>
+        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+          <a href="/" class="text-sm font-medium text-slate-600 hover:text-emerald-700 transition-colors whitespace-nowrap min-h-[40px] inline-flex items-center px-2">
+            填寫表單
+          </a>
+          <button
+            type="button"
+            id="pwaInstallBtn"
+            class="hidden items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition-colors whitespace-nowrap shrink-0"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>安裝 App</span>
+          </button>
+          <button type="button" id="logoutBtn" class="min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap">
+            登出
+          </button>
+        </div>
+      </div>
     </header>
-    
-    <main class="flex-1 p-6">
-      <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-        
-        <!-- 頂部操作區：標題、搜尋、重新整理 -->
-        <div class="p-4 border-b border-gray-200 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-4">
-          <h2 class="font-bold text-gray-700 whitespace-nowrap">最新收件列表</h2>
-          <div class="flex items-center gap-3 w-full md:w-auto">
-            <div class="relative w-full md:w-64">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-              </div>
-              <input type="text" id="searchInput" placeholder="搜尋姓名、身分證或內容..." class="pl-9 w-full border border-gray-300 rounded-md py-1.5 px-3 text-sm focus:ring-emerald-500 focus:border-emerald-500 shadow-sm" />
+
+    <main class="flex-1 max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6">
+
+      <!-- KPI 摘要條 (單層邊框分隔) -->
+      <section aria-label="金額摘要統計" class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-4 sm:px-5 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-800">金額彙總總覽</h2>
+          <span id="kpiScopeLabel" class="text-xs text-slate-500">全部期間</span>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-slate-200">
+          <div class="p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500">勞報單筆數</div>
+            <div id="kpiCount" class="mt-1.5 text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900">0 筆</div>
+          </div>
+          <div class="p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500">給付總金額合計</div>
+            <div id="kpiGrossTotal" class="mt-1.5 text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-900">NT$ 0</div>
+          </div>
+          <div class="p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500">代扣稅費合計</div>
+            <div id="kpiDeductedTotal" class="mt-1.5 text-xl sm:text-2xl font-bold font-mono tabular-nums text-slate-700">NT$ 0</div>
+          </div>
+          <div class="p-4 sm:p-5">
+            <div class="text-xs font-medium text-slate-500">實際支付金額合計</div>
+            <div id="kpiNetTotal" class="mt-1.5 text-xl sm:text-2xl font-bold font-mono tabular-nums text-emerald-700">NT$ 0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 每月勞報單金額自動統計 -->
+      <section aria-label="每月勞報單金額統計" class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">每月勞報單金額自動統計</h2>
+          <span id="monthlySummaryHint" class="text-xs text-slate-500">點擊任一月份列可快速篩選該月明細</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs font-semibold border-b border-slate-200">
+                <th class="px-4 py-3 whitespace-nowrap">月份</th>
+                <th class="px-4 py-3 whitespace-nowrap text-right">件數</th>
+                <th class="px-4 py-3 whitespace-nowrap text-right">給付總金額</th>
+                <th class="px-4 py-3 whitespace-nowrap text-right">代扣稅費</th>
+                <th class="px-4 py-3 whitespace-nowrap text-right">實際支付金額</th>
+                <th class="px-4 py-3 whitespace-nowrap hidden sm:table-cell">金額佔比</th>
+              </tr>
+            </thead>
+            <tbody id="monthlySummaryBody" class="divide-y divide-slate-200">
+              <tr><td colspan="6" class="px-4 py-8 text-center text-sm text-slate-500">載入中...</td></tr>
+            </tbody>
+            <tfoot id="monthlySummaryFooter"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <!-- 勞報單彙總明細表 -->
+      <section aria-label="勞報單彙總明細" class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <!-- 工具列：篩選、搜尋、匯出 Excel -->
+        <div class="p-4 sm:px-5 border-b border-slate-200 bg-slate-50/70 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 whitespace-nowrap">勞報單彙總明細（姓名、身分證、戶籍地址）</h2>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="clearFiltersBtn" class="hidden min-h-[40px] px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap">
+                重設篩選
+              </button>
+              <button type="button" id="refreshBtn" class="min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap">
+                重新整理
+              </button>
+              <button type="button" id="exportCsvBtn" class="min-h-[40px] px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition-colors inline-flex items-center gap-1.5 whitespace-nowrap">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>匯出 Excel</span>
+              </button>
             </div>
-            <button id="refreshBtn" class="text-sm bg-white border border-gray-300 px-3 py-1.5 rounded hover:bg-gray-100 whitespace-nowrap shadow-sm font-medium transition-colors">重新整理</button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-3">
+              <select id="yearFilter" aria-label="篩選年度" class="w-full min-h-[44px] border border-slate-300 rounded-lg py-2 px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600">
+                <option value="ALL">全部年度</option>
+              </select>
+            </div>
+            <div class="sm:col-span-3">
+              <select id="monthFilter" aria-label="篩選月份" class="w-full min-h-[44px] border border-slate-300 rounded-lg py-2 px-3 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600">
+                <option value="ALL">全部月份</option>
+              </select>
+            </div>
+            <div class="sm:col-span-6 relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <input type="search" id="searchInput" placeholder="搜尋姓名、身分證字號、戶籍地址或勞務內容..." class="pl-9 w-full min-h-[44px] border border-slate-300 rounded-lg py-2 px-3 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
+            </div>
           </div>
         </div>
 
-        <!-- 表格區 -->
-        <div class="overflow-x-auto min-h-[400px]">
+        <!-- 桌機版高密度明細表格 -->
+        <div class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-gray-100 text-gray-600 text-sm border-b">
-                <th class="p-3 whitespace-nowrap text-center font-bold">提交時間</th>
-                <th class="p-3 whitespace-nowrap text-center font-bold">姓名</th>
-                <th class="p-3 whitespace-nowrap text-center font-bold">身分證字號</th>
-                <th class="p-3 whitespace-nowrap text-center font-bold">勞務內容</th>
-                <th class="p-3 whitespace-nowrap text-center font-bold">實際支付金額</th>
-                <th class="p-3 whitespace-nowrap text-center font-bold">報表圖檔</th>
-                <th class="p-3 whitespace-nowrap text-center font-bold text-red-600">操作</th>
+              <tr class="bg-slate-50 text-slate-500 text-xs font-semibold border-b border-slate-200">
+                <th class="px-4 py-3 whitespace-nowrap">提交時間</th>
+                <th class="px-4 py-3 whitespace-nowrap">姓名</th>
+                <th class="px-4 py-3 whitespace-nowrap">身分證字號</th>
+                <th class="px-4 py-3 whitespace-nowrap">戶籍地址</th>
+                <th class="px-4 py-3 whitespace-nowrap">勞務內容</th>
+                <th class="px-4 py-3 whitespace-nowrap text-right">給付總額</th>
+                <th class="px-4 py-3 whitespace-nowrap text-right">實際支付金額</th>
+                <th class="px-4 py-3 whitespace-nowrap text-right">操作</th>
               </tr>
             </thead>
-            <tbody id="dataTableBody" class="text-sm divide-y divide-gray-200">
-              <tr><td colspan="7" class="p-8 text-center text-gray-500">資料載入中...</td></tr>
+            <tbody id="dataTableBody" class="text-sm divide-y divide-slate-200">
+              <tr><td colspan="8" class="px-4 py-12 text-center text-sm text-slate-500">資料載入中...</td></tr>
             </tbody>
+            <tfoot id="dataTableFoot"></tfoot>
           </table>
         </div>
 
-        <!-- 分頁控制區 -->
-        <div class="p-4 border-t border-gray-200 bg-gray-50 flex justify-between items-center">
-          <span id="pageInfo" class="text-sm text-gray-600 font-medium">載入中...</span>
+        <!-- 手機版卡片式明細列表 -->
+        <div id="mobileCardList" class="md:hidden">
+          <div class="p-8 text-center text-sm text-slate-500">資料載入中...</div>
+        </div>
+
+        <!-- 分頁列 -->
+        <div class="px-4 sm:px-5 py-3.5 border-t border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+          <span id="pageInfo" class="text-xs sm:text-sm text-slate-600 font-mono tabular-nums">載入中...</span>
           <div class="flex gap-2">
-            <button id="prevPageBtn" disabled class="px-3 py-1.5 border border-gray-300 rounded text-sm font-medium bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">上一頁</button>
-            <button id="nextPageBtn" disabled class="px-3 py-1.5 border border-gray-300 rounded text-sm font-medium bg-white text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">下一頁</button>
+            <button type="button" id="prevPageBtn" disabled class="min-h-[40px] px-3.5 py-1.5 border border-slate-300 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              上一頁
+            </button>
+            <button type="button" id="nextPageBtn" disabled class="min-h-[40px] px-3.5 py-1.5 border border-slate-300 rounded-lg text-xs sm:text-sm font-medium bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              下一頁
+            </button>
           </div>
         </div>
-      </div>
+      </section>
     </main>
   </div>
 
-  <!-- 檢視圖檔的彈跳視窗 Modal -->
-  <div id="imageModal" class="hidden fixed inset-0 bg-black bg-opacity-80 z-50 flex justify-center items-center p-4">
-    <div class="bg-white p-4 rounded-xl relative max-w-5xl max-h-full flex flex-col w-full shadow-2xl">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-bold text-gray-800">勞報單預覽</h3>
-        <button id="closeImageModalBtn" class="text-gray-500 hover:text-red-500 font-bold bg-gray-100 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center transition-colors">X</button>
+  <!-- 檢視圖檔 Modal -->
+  <div id="imageModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-50 justify-center items-center p-3 sm:p-6">
+    <div class="bg-white p-4 sm:p-5 rounded-2xl relative max-w-5xl max-h-[92vh] flex flex-col w-full shadow-2xl">
+      <div class="flex justify-between items-center gap-3 mb-3">
+        <h3 id="modalImageTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">勞報單預覽</h3>
+        <button type="button" id="closeImageModalBtn" aria-label="關閉預覽" class="min-w-[40px] min-h-[40px] text-slate-500 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-full flex items-center justify-center transition-colors shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
       </div>
-      <div class="overflow-auto flex-1 bg-gray-100 border border-gray-200 rounded-lg p-2 flex justify-center">
+      <div class="overflow-auto flex-1 bg-slate-100 border border-slate-200 rounded-xl p-2 flex justify-center">
         <img id="modalImage" src="" class="max-w-full h-auto object-contain" alt="勞報單截圖" />
       </div>
-      <div class="mt-4 flex justify-end gap-3">
-        <a id="downloadModalImageBtn" download="勞報單.jpg" class="bg-emerald-600 text-white px-5 py-2 rounded-md hover:bg-emerald-700 font-bold flex items-center gap-2 cursor-pointer shadow-sm transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-          下載此圖檔
+      <div class="mt-4 flex justify-end">
+        <a id="downloadModalImageBtn" download="勞報單.jpg" class="w-full sm:w-auto min-h-[44px] bg-emerald-600 text-white px-5 py-2.5 rounded-xl hover:bg-emerald-700 font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors text-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+          <span>下載此圖檔</span>
         </a>
       </div>
     </div>
   </div>
 
-  <!-- 刪除確認的彈跳視窗 Modal -->
-  <div id="deleteConfirmModal" class="hidden fixed inset-0 bg-black bg-opacity-60 z-[60] flex justify-center items-center p-4">
-    <div class="bg-white rounded-xl w-full max-w-sm p-6 shadow-2xl flex flex-col text-center">
-      <div class="w-16 h-16 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
-        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+  <!-- 補填／編輯戶籍地址 Modal -->
+  <div id="editAddressModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-[60] justify-center items-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900">編輯戶籍地址</h3>
+      <p id="editAddressTargetLabel" class="text-xs text-slate-500 mt-1 font-mono"></p>
+      <form id="editAddressForm" class="mt-4 space-y-4">
+        <div>
+          <label for="editAddressInput" class="block text-sm font-medium text-slate-700 mb-1">戶籍地址</label>
+          <input type="text" id="editAddressInput" required placeholder="請輸入完整戶籍地址" class="w-full min-h-[46px] border border-slate-300 rounded-lg py-2.5 px-3.5 text-base bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
+        </div>
+        <div class="flex gap-2.5">
+          <button type="button" id="cancelEditAddressBtn" class="flex-1 min-h-[44px] px-4 py-2 bg-slate-100 text-slate-700 font-semibold rounded-xl hover:bg-slate-200 transition-colors text-sm">取消</button>
+          <button type="submit" id="saveEditAddressBtn" class="flex-1 min-h-[44px] px-4 py-2 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors text-sm">儲存地址</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 刪除確認 Modal -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-[60] justify-center items-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl flex flex-col text-center">
+      <div class="w-14 h-14 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
       </div>
-      <h3 class="text-xl font-bold text-gray-800 mb-2">確定要刪除這筆資料嗎？</h3>
-      <p class="text-sm text-gray-500 mb-6 bg-red-50 p-2 rounded border border-red-100">刪除後將無法復原，請確認是否繼續操作。</p>
-      <div class="flex gap-3">
-        <button type="button" id="cancelDeleteBtn" class="w-1/2 px-4 py-2 bg-gray-100 text-gray-700 font-bold rounded-md hover:bg-gray-200 transition-colors">取消</button>
-        <button type="button" id="confirmDeleteBtn" class="w-1/2 px-4 py-2 bg-red-600 text-white font-bold rounded-md hover:bg-red-700 transition-colors flex justify-center items-center">確認刪除</button>
+      <h3 class="text-lg font-bold text-slate-900 mb-2">確定要刪除這筆資料嗎？</h3>
+      <p id="deleteTargetDesc" class="text-sm text-slate-600 mb-6 bg-red-50 p-3 rounded-xl border border-red-100 leading-relaxed">刪除後將無法復原，請確認是否繼續操作。</p>
+      <div class="flex gap-2.5">
+        <button type="button" id="cancelDeleteBtn" class="flex-1 min-h-[44px] px-4 py-2 bg-slate-100 text-slate-700 font-semibold rounded-xl hover:bg-slate-200 transition-colors text-sm">取消</button>
+        <button type="button" id="confirmDeleteBtn" class="flex-1 min-h-[44px] px-4 py-2 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-700 transition-colors text-sm">確認刪除</button>
       </div>
     </div>
   </div>
 
-<script type="module">
-    // ==========================================
-    // Firebase 初始化設定 (加入 App Check 防護)
-    // ==========================================
-    const firebaseConfig = {
-      apiKey: "AIzaSyCGR_uUSDh5ZoEIMeRXe0fTAN7yz6H_W_g",
-      authDomain: "emerald-labor-form.firebaseapp.com",
-      projectId: "emerald-labor-form",
-      storageBucket: "emerald-labor-form.firebasestorage.app",
-      messagingSenderId: "197472404635",
-      appId: "1:197472404635:web:bd7a1482bfede4c0f4323e",
-      measurementId: "G-6VLPHQ0GRL"
-    };
+  <!-- iOS Safari 安裝教學彈窗 -->
+  <div id="iosInstallModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs justify-center items-center z-50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900">在 iPhone / iPad 安裝 App</h3>
+      <ol class="mt-3 space-y-2 text-sm text-slate-600 list-decimal list-inside leading-relaxed">
+        <li>點選 Safari 瀏覽器下方的<strong class="text-slate-900">「分享」</strong>按鈕。</li>
+        <li>向下滑動並點選<strong class="text-slate-900">「加入主畫面」</strong>。</li>
+        <li>點擊右上角<strong class="text-slate-900">「新增」</strong>即可像 App 一樣開啟。</li>
+      </ol>
+      <button type="button" id="closeIosInstallBtn" class="mt-5 w-full min-h-[44px] rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors">
+        我知道了
+      </button>
+    </div>
+  </div>
 
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app-check.js";
-    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, collection, getDocs, query, orderBy, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  <!-- 離線提示列 -->
+  <div id="offlineBanner" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-40 rounded-xl bg-amber-600 text-white px-4 py-2.5 text-xs sm:text-sm font-medium shadow-lg text-center">
+    目前處於離線模式 — 恢復網路後可重新同步最新資料
+  </div>
 
-    const app = initializeApp(firebaseConfig);
-    
-    // 【修正】使用正確的前端網站金鑰
-    const appCheck = initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider('6LfRCqwtAAAAAEAVAW5qDmZuCHE2TIxGVEs-qOGP'),
-      isTokenAutoRefreshEnabled: true
-    });
-
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    // DOM 元素
-    const loginSection = document.getElementById('loginSection');
-    const dashboardSection = document.getElementById('dashboardSection');
-    const dataTableBody = document.getElementById('dataTableBody');
-    const imageModal = document.getElementById('imageModal');
-    const modalImage = document.getElementById('modalImage');
-    const downloadModalImageBtn = document.getElementById('downloadModalImageBtn');
-    
-    const searchInput = document.getElementById('searchInput');
-    const pageInfo = document.getElementById('pageInfo');
-    const prevPageBtn = document.getElementById('prevPageBtn');
-    const nextPageBtn = document.getElementById('nextPageBtn');
-
-    const deleteConfirmModal = document.getElementById('deleteConfirmModal');
-    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
-    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-
-    // 狀態管理：搜尋與分頁
-    let allData = [];
-    let filteredData = [];
-    let currentPage = 1;
-    const PAGE_SIZE = 20;
-    let deleteTargetId = null;
-
-    window.formImagesCache = {};
-
-    // 監聽登入狀態
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loginSection.classList.add('hidden');
-        dashboardSection.classList.remove('hidden');
-        dashboardSection.classList.add('flex');
-        fetchData();
-      } else {
-        loginSection.classList.remove('hidden');
-        dashboardSection.classList.add('hidden');
-        dashboardSection.classList.remove('flex');
-      }
-    });
-
-    document.getElementById('loginBtn').addEventListener('click', () => {
-      const email = document.getElementById('adminEmail').value;
-      const pwd = document.getElementById('adminPwd').value;
-      signInWithEmailAndPassword(auth, email, pwd).catch(err => {
-        document.getElementById('loginError').textContent = "帳號或密碼錯誤";
-        document.getElementById('loginError').classList.remove('hidden');
-      });
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
-    document.getElementById('refreshBtn').addEventListener('click', fetchData);
-    document.getElementById('closeImageModalBtn').addEventListener('click', () => imageModal.classList.add('hidden'));
-
-    // 檢視圖檔功能
-    window.viewImage = function(docId, fileName) {
-      if (window.formImagesCache[docId]) {
-        modalImage.src = window.formImagesCache[docId];
-        downloadModalImageBtn.href = window.formImagesCache[docId];
-        downloadModalImageBtn.download = fileName;
-        imageModal.classList.remove('hidden');
-      } else {
-        alert('無法讀取圖檔，可能資料已遺失或損毀。');
-      }
-    };
-
-    // 開啟刪除視窗
-    window.openDeleteModal = function(docId) {
-      deleteTargetId = docId;
-      deleteConfirmModal.classList.remove('hidden');
-    };
-
-    // 關閉刪除視窗
-    cancelDeleteBtn.addEventListener('click', () => {
-      deleteTargetId = null;
-      deleteConfirmModal.classList.add('hidden');
-    });
-
-    // 確認刪除執行
-    confirmDeleteBtn.addEventListener('click', async () => {
-      if (!deleteTargetId) return;
-      const originalText = confirmDeleteBtn.innerHTML;
-      confirmDeleteBtn.innerHTML = '刪除中...';
-      confirmDeleteBtn.disabled = true;
-
-      try {
-        await deleteDoc(doc(db, "laborForms", deleteTargetId));
-        deleteConfirmModal.classList.add('hidden');
-        await fetchData(); // 重新拉取資料
-      } catch (error) {
-        console.error("刪除失敗:", error);
-        alert("刪除失敗，請檢查權限或網路。");
-      } finally {
-        confirmDeleteBtn.innerHTML = originalText;
-        confirmDeleteBtn.disabled = false;
-        deleteTargetId = null;
-      }
-    });
-
-    // 搜尋輸入監聽
-    searchInput.addEventListener('input', (e) => {
-      const keyword = e.target.value.toLowerCase().trim();
-      if (!keyword) {
-        filteredData = [...allData];
-      } else {
-        filteredData = allData.filter(item => 
-          (item.payeeName || '').toLowerCase().includes(keyword) ||
-          (item.payeeId || '').toLowerCase().includes(keyword) ||
-          (item.taskContent || '').toLowerCase().includes(keyword)
-        );
-      }
-      currentPage = 1; // 搜尋後重置回第一頁
-      renderTable();
-    });
-
-    // 分頁按鈕監聽
-    prevPageBtn.addEventListener('click', () => {
-      if (currentPage > 1) {
-        currentPage--;
-        renderTable();
-      }
-    });
-
-    nextPageBtn.addEventListener('click', () => {
-      const totalPages = Math.ceil(filteredData.length / PAGE_SIZE) || 1;
-      if (currentPage < totalPages) {
-        currentPage++;
-        renderTable();
-      }
-    });
-
-    // 渲染表格 (處理分頁邏輯)
-    function renderTable() {
-      dataTableBody.innerHTML = '';
-      window.formImagesCache = {}; // 重新繪製前清空快取
-
-      if (filteredData.length === 0) {
-        dataTableBody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-gray-500">查無資料</td></tr>';
-        pageInfo.textContent = '第 1 頁，共 1 頁 (總計 0 筆)';
-        prevPageBtn.disabled = true;
-        nextPageBtn.disabled = true;
-        return;
-      }
-
-      const totalPages = Math.ceil(filteredData.length / PAGE_SIZE);
-      const startIndex = (currentPage - 1) * PAGE_SIZE;
-      const endIndex = startIndex + PAGE_SIZE;
-      const currentData = filteredData.slice(startIndex, endIndex);
-
-      currentData.forEach((data) => {
-        const dateStr = data.createdAt ? new Date(data.createdAt.toDate()).toLocaleString('zh-TW') : '無時間紀錄';
-        const fileName = `${data.taskContent || '勞務內容'}_${data.payeeName || '姓名'}.jpg`;
-        
-        window.formImagesCache[data.id] = data.formImageData;
-
-        const tr = document.createElement('tr');
-        tr.className = "hover:bg-gray-50 transition-colors";
-        tr.innerHTML = `
-          <td class="p-3 text-center text-gray-500">${dateStr}</td>
-          <td class="p-3 text-center font-bold text-gray-800">${data.payeeName}</td>
-          <td class="p-3 text-center">${data.payeeId}</td>
-          <td class="p-3 text-center">${data.taskContent}</td>
-          <td class="p-3 text-center font-bold text-emerald-600">NT$ ${data.netAmount.toLocaleString()}</td>
-          <td class="p-3 text-center">
-            <button onclick="window.viewImage('${data.id}', '${fileName}')" class="text-blue-600 hover:text-blue-800 font-bold underline bg-blue-50 hover:bg-blue-100 px-3 py-1 rounded transition-colors shadow-sm">檢視圖檔</button>
-          </td>
-          <td class="p-3 text-center">
-            <button onclick="window.openDeleteModal('${data.id}')" class="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1 rounded font-bold transition-colors shadow-sm">刪除</button>
-          </td>
-        `;
-        dataTableBody.appendChild(tr);
-      });
-
-      // 更新分頁 UI
-      pageInfo.textContent = `第 ${currentPage} 頁，共 ${totalPages} 頁 (總計 ${filteredData.length} 筆)`;
-      prevPageBtn.disabled = currentPage === 1;
-      nextPageBtn.disabled = currentPage === totalPages;
-    }
-
-    // 從資料庫拉取所有資料
-    async function fetchData() {
-      dataTableBody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-gray-500">資料更新中...</td></tr>';
-      try {
-        const q = query(collection(db, "laborForms"), orderBy("createdAt", "desc"));
-        const querySnapshot = await getDocs(q);
-        
-        allData = [];
-        querySnapshot.forEach((doc) => {
-          allData.push({ id: doc.id, ...doc.data() });
-        });
-
-        // 重置搜尋框與狀態
-        searchInput.value = '';
-        filteredData = [...allData];
-        currentPage = 1;
-
-        renderTable();
-      } catch (error) {
-        console.error("讀取資料失敗:", error);
-        dataTableBody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-red-500">權限不足或讀取失敗，請確認 Firebase Rules 設定。</td></tr>';
-      }
-    }
-  </script>
+  <script type="module" src="/src/admin.ts"></script>
 </body>
 </html>
