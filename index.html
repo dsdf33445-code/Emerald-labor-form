@@ -386,112 +386,112 @@
   </div>
 
   <!-- 列印／轉圖專用隱藏版型 -->
-  <div id="printTemplate" class="hidden absolute top-0 left-0 w-[1000px] z-[-9999] bg-white p-8 text-black font-sans box-border">
-    <div class="text-center mb-4">
-      <h1 class="text-2xl font-bold tracking-widest">綠寶石影藝有限公司</h1>
-      <h2 class="text-xl font-bold tracking-widest mt-1">勞務報酬單</h2>
+  <div id="printTemplate" class="hidden pt-root">
+    <div class="pt-header">
+      <h1 class="pt-company-title">綠寶石影藝有限公司</h1>
+      <h2 class="pt-doc-title">勞務報酬單</h2>
     </div>
 
-    <div class="font-bold text-lg mb-1">給付單位</div>
-    <table class="w-full border-collapse border-2 border-black mb-4 text-sm">
+    <div class="pt-section-title">給付單位</div>
+    <table class="pt-table">
       <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">公司名稱</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle">綠寶石影藝有限公司</td>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">統一編號</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle">60633145</td>
+        <td class="pt-cell pt-label">公司名稱</td>
+        <td class="pt-cell pt-nowrap">綠寶石影藝有限公司</td>
+        <td class="pt-cell pt-label">統一編號</td>
+        <td class="pt-cell pt-nowrap">60633145</td>
       </tr>
       <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">公司地址</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" colspan="3">台北市中正區館前路8號7樓</td>
-      </tr>
-    </table>
-
-    <div class="font-bold text-lg mb-1">所得人資料</div>
-    <table class="w-full border-collapse border-2 border-black mb-4 text-sm">
-      <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">姓名</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-payeeName"></td>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">身分證字號</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-payeeId"></td>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">出生年月日</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-birthDate"></td>
-      </tr>
-      <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">國籍</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-nationality"></td>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">聯絡電話</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-phone"></td>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">電子郵件</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-email"></td>
-      </tr>
-      <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">戶籍地址</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" colspan="5" id="pt-address"></td>
-      </tr>
-      <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">申報類別</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" colspan="3" id="pt-declareCategory"></td>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">執行業務類別</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-businessCategory"></td>
-      </tr>
-      <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">勞務內容</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" colspan="5" id="pt-taskContent"></td>
-      </tr>
-      <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">勞務期間</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" colspan="5" id="pt-taskPeriod"></td>
+        <td class="pt-cell pt-label">公司地址</td>
+        <td class="pt-cell pt-wrap" colspan="3">台北市中正區館前路8號7樓</td>
       </tr>
     </table>
 
-    <table class="w-full border-collapse border-2 border-black mb-4 text-sm">
+    <div class="pt-section-title">所得人資料</div>
+    <table class="pt-table">
       <tr>
-        <td class="border border-black p-0 align-top w-1/2">
-          <div class="bg-gray-100 font-bold text-center border-b border-black px-3 py-2.5 whitespace-nowrap align-middle">給付金額試算</div>
-          <div class="p-3 space-y-3">
-            <div class="flex justify-between whitespace-nowrap"><span>給付總金額:</span> <span id="pt-totalAmount" class="font-semibold"></span></div>
-            <div class="flex justify-between whitespace-nowrap"><span>代扣所得稅:</span> <span id="pt-taxAmount"></span></div>
-            <div class="flex justify-between whitespace-nowrap"><span id="pt-nhiLabel">二代健保費:</span> <span id="pt-nhiAmount"></span></div>
-            <div class="flex justify-between font-bold mt-3 pt-3 border-t border-gray-400 whitespace-nowrap"><span>實際支付金額:</span> <span id="pt-netAmount"></span></div>
+        <td class="pt-cell pt-label">姓名</td>
+        <td class="pt-cell pt-nowrap" id="pt-payeeName"></td>
+        <td class="pt-cell pt-label">身分證字號</td>
+        <td class="pt-cell pt-nowrap" id="pt-payeeId"></td>
+        <td class="pt-cell pt-label">出生年月日</td>
+        <td class="pt-cell pt-nowrap" id="pt-birthDate"></td>
+      </tr>
+      <tr>
+        <td class="pt-cell pt-label">國籍</td>
+        <td class="pt-cell pt-nowrap" id="pt-nationality"></td>
+        <td class="pt-cell pt-label">聯絡電話</td>
+        <td class="pt-cell pt-nowrap" id="pt-phone"></td>
+        <td class="pt-cell pt-label">電子郵件</td>
+        <td class="pt-cell pt-wrap" id="pt-email"></td>
+      </tr>
+      <tr>
+        <td class="pt-cell pt-label">戶籍地址</td>
+        <td class="pt-cell pt-wrap" colspan="5" id="pt-address"></td>
+      </tr>
+      <tr>
+        <td class="pt-cell pt-label">申報類別</td>
+        <td class="pt-cell pt-nowrap" colspan="3" id="pt-declareCategory"></td>
+        <td class="pt-cell pt-label">執行業務類別</td>
+        <td class="pt-cell pt-wrap" id="pt-businessCategory"></td>
+      </tr>
+      <tr>
+        <td class="pt-cell pt-label">勞務內容</td>
+        <td class="pt-cell pt-wrap" colspan="5" id="pt-taskContent"></td>
+      </tr>
+      <tr>
+        <td class="pt-cell pt-label">勞務期間</td>
+        <td class="pt-cell pt-nowrap" colspan="5" id="pt-taskPeriod"></td>
+      </tr>
+    </table>
+
+    <table class="pt-table">
+      <tr>
+        <td class="pt-cell pt-half-cell">
+          <div class="pt-sub-header">給付金額試算</div>
+          <div class="pt-calc-body">
+            <div class="pt-calc-row"><span>給付總金額:</span> <span id="pt-totalAmount" class="pt-semibold"></span></div>
+            <div class="pt-calc-row"><span>代扣所得稅:</span> <span id="pt-taxAmount"></span></div>
+            <div class="pt-calc-row"><span id="pt-nhiLabel">二代健保費:</span> <span id="pt-nhiAmount"></span></div>
+            <div class="pt-calc-row pt-calc-net"><span>實際支付金額:</span> <span id="pt-netAmount"></span></div>
           </div>
         </td>
-        <td class="border border-black p-0 align-top w-1/2">
-          <div class="bg-gray-100 font-bold text-center border-b border-black px-3 py-2.5 whitespace-nowrap align-middle">所得人簽章 <span class="font-normal text-xs">(上述資料經本人確認無誤)</span></div>
-          <div class="p-2 h-32 flex items-center justify-center">
-            <img id="pt-signature" alt="簽章" class="max-h-28 hidden object-contain" />
+        <td class="pt-cell pt-half-cell">
+          <div class="pt-sub-header">所得人簽章 <span class="pt-sub-note">(上述資料經本人確認無誤)</span></div>
+          <div class="pt-sig-wrap">
+            <img id="pt-signature" alt="簽章" class="pt-sig-img hidden" />
           </div>
         </td>
       </tr>
     </table>
 
-    <div class="font-bold text-lg mb-1">領款資訊</div>
-    <table class="w-full border-collapse border-2 border-black mb-4 text-sm">
+    <div class="pt-section-title">領款資訊</div>
+    <table class="pt-table">
       <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">付款方式</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-paymentMethod" colspan="5"></td>
+        <td class="pt-cell pt-label">付款方式</td>
+        <td class="pt-cell pt-wrap" id="pt-paymentMethod" colspan="5"></td>
       </tr>
       <tr>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">銀行</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-bankName"></td>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">戶名</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-accountName"></td>
-        <td class="border border-black px-3 py-2.5 bg-gray-100 whitespace-nowrap text-center align-middle">帳號</td>
-        <td class="border border-black px-3 py-2.5 whitespace-nowrap align-middle" id="pt-accountNumber"></td>
+        <td class="pt-cell pt-label">銀行</td>
+        <td class="pt-cell pt-wrap" id="pt-bankName"></td>
+        <td class="pt-cell pt-label">戶名</td>
+        <td class="pt-cell pt-wrap" id="pt-accountName"></td>
+        <td class="pt-cell pt-label">帳號</td>
+        <td class="pt-cell pt-nowrap" id="pt-accountNumber"></td>
       </tr>
     </table>
 
-    <div id="pt-image-container" class="flex gap-4 h-56 mt-4">
-      <div class="flex-1 border border-black p-2 flex flex-col items-center justify-center relative bg-gray-50">
-        <span class="absolute top-1 left-2 text-sm font-bold text-gray-500 z-10">身分證影本正面</span>
-        <img id="pt-idFront" alt="身分證影本正面" class="max-h-full max-w-full hidden object-contain relative z-0" />
+    <div id="pt-image-container" class="pt-image-row">
+      <div class="pt-image-box">
+        <span class="pt-image-tag">身分證影本正面</span>
+        <img id="pt-idFront" alt="身分證影本正面" class="pt-attach-img hidden" />
       </div>
-      <div class="flex-1 border border-black p-2 flex flex-col items-center justify-center relative bg-gray-50">
-        <span class="absolute top-1 left-2 text-sm font-bold text-gray-500 z-10">身分證影本反面</span>
-        <img id="pt-idBack" alt="身分證影本反面" class="max-h-full max-w-full hidden object-contain relative z-0" />
+      <div class="pt-image-box">
+        <span class="pt-image-tag">身分證影本反面</span>
+        <img id="pt-idBack" alt="身分證影本反面" class="pt-attach-img hidden" />
       </div>
-      <div id="pt-unionProofBox" class="hidden flex-1 border border-black p-2 flex flex-col items-center justify-center relative bg-gray-50">
-        <span class="absolute top-1 left-2 text-sm font-bold text-gray-500 z-10">工會證明</span>
-        <img id="pt-unionProof" alt="工會證明" class="max-h-full max-w-full hidden object-contain relative z-0" />
+      <div id="pt-unionProofBox" class="pt-image-box hidden">
+        <span class="pt-image-tag">工會證明</span>
+        <img id="pt-unionProof" alt="工會證明" class="pt-attach-img hidden" />
       </div>
     </div>
   </div>

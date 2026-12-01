@@ -41,6 +41,284 @@ const BANK_DICTIONARY: Record<string, string> = {
 
 const LAST_SUBMIT_KEY = 'emerald_last_submit_time';
 const COOLDOWN_MS = 30 * 1000; // 30 秒防重複提交冷卻時間
+const MAX_FIRESTORE_IMAGE_CHARS = 850_000; // Firestore 單筆文件上限 1 MiB，保留安全餘裕
+
+// 供 html2canvas 隔離渲染使用的純 Hex/RGB 樣式表，完全避開 Tailwind CSS v4 的 oklch()/oklab() 函式
+const PRINT_TEMPLATE_CSS = `
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    color: #000000;
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .hidden {
+    display: none !important;
+  }
+  #printTemplate.pt-root {
+    display: block;
+    position: static;
+    width: 1000px;
+    padding: 32px;
+    background-color: #ffffff;
+    color: #000000;
+    opacity: 1;
+  }
+  .pt-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .pt-company-title {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #000000;
+  }
+  .pt-doc-title {
+    margin: 4px 0 0;
+    font-size: 20px;
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #000000;
+  }
+  .pt-section-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    color: #000000;
+  }
+  .pt-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid #000000;
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #000000;
+  }
+  .pt-cell {
+    border: 1px solid #000000;
+    padding: 9px 12px;
+    vertical-align: middle;
+    color: #000000;
+    background-color: #ffffff;
+  }
+  .pt-label {
+    background-color: #f3f4f6;
+    text-align: center;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .pt-nowrap {
+    white-space: nowrap;
+  }
+  .pt-wrap {
+    white-space: normal;
+    word-break: break-word;
+  }
+  .pt-half-cell {
+    padding: 0;
+    vertical-align: top;
+    width: 50%;
+  }
+  .pt-sub-header {
+    background-color: #f3f4f6;
+    font-weight: 700;
+    text-align: center;
+    border-bottom: 1px solid #000000;
+    padding: 9px 12px;
+    white-space: nowrap;
+  }
+  .pt-sub-note {
+    font-weight: 400;
+    font-size: 12px;
+  }
+  .pt-calc-body {
+    padding: 12px 14px;
+  }
+  .pt-calc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    white-space: nowrap;
+    margin-bottom: 10px;
+  }
+  .pt-calc-row:last-child {
+    margin-bottom: 0;
+  }
+  .pt-semibold {
+    font-weight: 600;
+  }
+  .pt-calc-net {
+    font-weight: 700;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #9ca3af;
+  }
+  .pt-sig-wrap {
+    padding: 8px;
+    height: 128px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pt-sig-img {
+    max-height: 112px;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .pt-image-row {
+    display: flex;
+    gap: 16px;
+    height: 224px;
+    margin-top: 16px;
+  }
+  .pt-image-box {
+    flex: 1;
+    border: 1px solid #000000;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background-color: #f9fafb;
+    overflow: hidden;
+  }
+  .pt-image-tag {
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #6b7280;
+    z-index: 10;
+  }
+  .pt-attach-img {
+    max-height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+    position: relative;
+    z-index: 0;
+    display: block;
+  }
+`;
+
+function downscaleImageDataUrl(dataUrl: string, maxDimension = 1400): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) {
+          resolve(dataUrl);
+          return;
+        }
+        const scale = Math.min(1, maxDimension / Math.max(w, h));
+        const targetW = Math.max(1, Math.round(w * scale));
+        const targetH = Math.max(1, Math.round(h * scale));
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = targetW;
+        offCanvas.height = targetH;
+        const offCtx = offCanvas.getContext('2d');
+        if (!offCtx) {
+          resolve(dataUrl);
+          return;
+        }
+        offCtx.fillStyle = '#ffffff';
+        offCtx.fillRect(0, 0, targetW, targetH);
+        offCtx.drawImage(img, 0, 0, targetW, targetH);
+        const compressed = offCanvas.toDataURL('image/jpeg', 0.85);
+        resolve(compressed.startsWith('data:image/') ? compressed : dataUrl);
+      } catch {
+        resolve(dataUrl);
+      }
+    };
+    img.onerror = () => resolve(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+async function waitForElementImages(container: HTMLElement): Promise<void> {
+  const imgs = Array.from(container.querySelectorAll<HTMLImageElement>('img')).filter(
+    (img) => !img.classList.contains('hidden') && Boolean(img.getAttribute('src'))
+  );
+  await Promise.all(
+    imgs.map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          let settled = false;
+          const done = () => {
+            if (settled) return;
+            settled = true;
+            resolve();
+          };
+          const timer = window.setTimeout(done, 4000);
+          const finish = () => {
+            window.clearTimeout(timer);
+            done();
+          };
+
+          if (img.complete && img.naturalWidth > 0) {
+            if (typeof img.decode === 'function') {
+              img.decode().then(finish).catch(finish);
+            } else {
+              finish();
+            }
+            return;
+          }
+          img.addEventListener('load', () => {
+            if (typeof img.decode === 'function') {
+              img.decode().then(finish).catch(finish);
+            } else {
+              finish();
+            }
+          }, { once: true });
+          img.addEventListener('error', finish, { once: true });
+        })
+    )
+  );
+}
+
+function encodeCanvasForFirestore(
+  sourceCanvas: HTMLCanvasElement,
+  maxChars = MAX_FIRESTORE_IMAGE_CHARS
+): string {
+  const qualities = [0.72, 0.62, 0.52, 0.42];
+  let best = sourceCanvas.toDataURL('image/jpeg', qualities[0]);
+  if (best.length <= maxChars) return best;
+
+  for (let i = 1; i < qualities.length; i++) {
+    best = sourceCanvas.toDataURL('image/jpeg', qualities[i]);
+    if (best.length <= maxChars) return best;
+  }
+
+  // 若仍超過上限，等比例微幅縮放畫布以確保小於 Firestore 1 MiB 單筆文件限制
+  const scales = [0.8, 0.65];
+  for (const ratio of scales) {
+    const resized = document.createElement('canvas');
+    resized.width = Math.max(1, Math.round(sourceCanvas.width * ratio));
+    resized.height = Math.max(1, Math.round(sourceCanvas.height * ratio));
+    const rCtx = resized.getContext('2d');
+    if (!rCtx) break;
+    rCtx.fillStyle = '#ffffff';
+    rCtx.fillRect(0, 0, resized.width, resized.height);
+    rCtx.drawImage(sourceCanvas, 0, 0, resized.width, resized.height);
+    best = resized.toDataURL('image/jpeg', 0.6);
+    if (best.length <= maxChars) return best;
+  }
+
+  return best;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
   initPWA({
@@ -250,17 +528,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const ALLOWED_IMAGE_TYPES = new Set([
       'image/jpeg',
+      'image/jpg',
       'image/png',
       'image/webp',
       'image/heic',
       'image/heif',
     ]);
+    const ALLOWED_IMAGE_EXT = /\.(jpe?g|png|webp|heic|heif)$/i;
     const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 
     inputEl.addEventListener('change', function () {
       if (!this.files || this.files.length === 0) return;
       const file = this.files[0];
-      if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      const normalizedType = (file.type || '').toLowerCase();
+      const isAllowedType = normalizedType
+        ? ALLOWED_IMAGE_TYPES.has(normalizedType)
+        : ALLOWED_IMAGE_EXT.test(file.name || '');
+
+      if (!isAllowedType) {
         showToast('僅支援上傳 JPG、PNG、WebP 或 HEIC 圖片格式。', 'error');
         resetImage();
         return;
@@ -271,7 +556,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       const reader = new FileReader();
-      reader.onload = (e) => {
+      reader.onload = async (e) => {
         const result = e.target?.result;
         if (typeof result === 'string' && result.startsWith('data:image/')) {
           previewEl.src = result;
@@ -280,6 +565,11 @@ document.addEventListener('DOMContentLoaded', () => {
           clearBtnEl.classList.remove('hidden');
           boxEl.classList.remove('border-dashed', 'bg-slate-50');
           boxEl.classList.add('border-solid', 'border-emerald-500', 'bg-white');
+
+          const optimizedUrl = await downscaleImageDataUrl(result, 1400);
+          if (inputEl.files?.[0] === file && !previewEl.classList.contains('hidden')) {
+            previewEl.src = optimizedUrl;
+          }
         }
       };
       reader.readAsDataURL(file);
@@ -532,7 +822,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el) el.textContent = text;
   }
 
-  downloadImgBtn.addEventListener('click', () => {
+  downloadImgBtn.addEventListener('click', async () => {
+    if (!navigator.onLine) {
+      showToast('目前處於離線狀態，請恢復網路連線後再上傳。', 'error');
+      return;
+    }
+
     const pName = getFieldValue('input[name="payeeName"]');
     const pId = getFieldValue('input[name="payeeId"]');
     const pAddress = getFieldValue('input[name="address"]');
@@ -600,7 +895,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tgt.src = src.src;
         tgt.classList.remove('hidden');
       } else {
-        tgt.src = '';
+        tgt.removeAttribute('src');
         tgt.classList.add('hidden');
       }
     };
@@ -616,102 +911,153 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const originalText = downloadImgBtn.textContent || '產生並上傳';
-    downloadImgBtn.textContent = '雲端上傳中...';
+    downloadImgBtn.textContent = '產生圖檔中...';
     downloadImgBtn.disabled = true;
 
+    // 暫時移至畫面外以觸發瀏覽器解碼圖片，同時避免撐寬手機版面或畫面閃動
+    printTemplate.style.position = 'fixed';
+    printTemplate.style.left = '-12000px';
+    printTemplate.style.top = '0';
+    printTemplate.style.width = '1000px';
+    printTemplate.style.opacity = '0';
+    printTemplate.style.pointerEvents = 'none';
     printTemplate.classList.remove('hidden');
 
-    window.setTimeout(() => {
-      html2canvas(printTemplate, {
+    const cleanupPrintTemplate = () => {
+      printTemplate.classList.add('hidden');
+      printTemplate.removeAttribute('style');
+    };
+
+    let dataUrl = '';
+    try {
+      await waitForElementImages(printTemplate);
+
+      const renderedCanvas = await html2canvas(printTemplate, {
         scale: 1.5,
         useCORS: true,
         backgroundColor: '#ffffff',
+        width: 1000,
         windowWidth: 1000,
-      })
-        .then((renderedCanvas) => {
-          const dataUrl = renderedCanvas.toDataURL('image/jpeg', 0.7);
-          const safeTask = (pTask || '勞務內容').replace(/[\\/:*?"<>|]/g, '_');
-          const safeName = (pName || '姓名').replace(/[\\/:*?"<>|]/g, '_');
-          const dlFileName = `${safeTask}_${safeName}.jpg`;
+        scrollX: 0,
+        scrollY: 0,
+        logging: false,
+        ignoreElements: (el) =>
+          el.parentElement === document.body && el.id !== 'printTemplate',
+        onclone: (clonedDoc, clonedEl) => {
+          // 移除所有可能含 Tailwind v4 oklch()/oklab() 的樣式表，改注入純 Hex 報表樣式
+          clonedDoc
+            .querySelectorAll('style, link[rel="stylesheet"]')
+            .forEach((node) => node.remove());
 
-          return addDoc(collection(db, 'laborForms'), {
-            payeeName: pName,
-            payeeId: pId,
-            address: pAddress,
-            birthDate: birthDateHidden.value,
-            nationality: pNationality,
-            phone: pPhone,
-            email: pEmail,
-            declareCategory: declareCategorySelect.value,
-            businessCategory: pBusinessCategory,
-            taskContent: pTask,
-            taskStartDate: sDate,
-            taskEndDate: eDate,
-            totalAmount: calc.amount,
-            taxAmount: calc.tax,
-            nhiAmount: calc.nhi,
-            netAmount: calc.net,
-            hasLaborUnion: calc.hasUnion,
-            paymentMethod: pm,
-            otherPaymentNote: otherNote,
-            bankName: bankNameVal,
-            accountName: accountNameVal,
-            accountNumber: accountNumberVal,
-            formImageData: dataUrl,
-            createdAt: serverTimestamp(),
-          })
-            .then(() => {
-              localStorage.setItem(LAST_SUBMIT_KEY, Date.now().toString());
+          const styleEl = clonedDoc.createElement('style');
+          styleEl.textContent = PRINT_TEMPLATE_CSS;
+          clonedDoc.head.appendChild(styleEl);
 
-              const link = document.createElement('a');
-              link.download = dlFileName;
-              link.href = dataUrl;
-              link.click();
+          clonedDoc.documentElement.setAttribute(
+            'style',
+            'margin:0;padding:0;background:#ffffff;color:#000000;'
+          );
+          clonedDoc.body.setAttribute(
+            'style',
+            'margin:0;padding:0;background:#ffffff;color:#000000;width:1000px;'
+          );
 
-              successModalBody.innerHTML = '';
-              const title = document.createElement('h3');
-              title.className = 'text-xl font-bold text-slate-900 mb-2';
-              title.textContent = '雲端上傳與產生成功';
+          clonedEl.classList.remove('hidden');
+          clonedEl.removeAttribute('style');
+        },
+      });
 
-              const hint = document.createElement('p');
-              hint.className = 'text-sm text-amber-700 font-medium mb-4 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2';
-              hint.textContent = '若未自動下載，請「長按」或「右鍵」下方圖片儲存';
+      dataUrl = encodeCanvasForFirestore(renderedCanvas);
+    } catch (err) {
+      console.error('圖片產生失敗:', err);
+      showToast('產生圖片發生錯誤，請稍後再試。', 'error');
+      cleanupPrintTemplate();
+      downloadImgBtn.textContent = originalText;
+      downloadImgBtn.disabled = false;
+      return;
+    }
 
-              const previewWrap = document.createElement('div');
-              previewWrap.className = 'overflow-auto max-h-[55vh] border border-emerald-500 rounded-lg bg-white';
-              const img = document.createElement('img');
-              img.src = dataUrl;
-              img.alt = '勞務報酬單';
-              img.className = 'w-full h-auto';
-              previewWrap.appendChild(img);
+    cleanupPrintTemplate();
+    downloadImgBtn.textContent = '雲端上傳中...';
 
-              const reloadBtn = document.createElement('button');
-              reloadBtn.type = 'button';
-              reloadBtn.className =
-                'mt-4 w-full min-h-[48px] px-4 py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors';
-              reloadBtn.textContent = '完成並重新填寫';
-              reloadBtn.addEventListener('click', () => window.location.reload());
+    const safeTask = (pTask || '勞務內容').replace(/[\\/:*?"<>|]/g, '_');
+    const safeName = (pName || '姓名').replace(/[\\/:*?"<>|]/g, '_');
+    const dlFileName = `${safeTask}_${safeName}.jpg`;
 
-              successModalBody.append(title, hint, previewWrap, reloadBtn);
-              showToast('勞務報酬單已上傳至雲端資料庫', 'success');
-            })
-            .catch((err) => {
-              console.error('Firebase 寫入失敗:', err);
-              showToast('雲端寫入發生錯誤，請檢查網路或資料庫設定。', 'error');
-              downloadImgBtn.textContent = originalText;
-              downloadImgBtn.disabled = false;
-            })
-            .finally(() => {
-              printTemplate.classList.add('hidden');
-            });
-        })
-        .catch((err) => {
-          console.error('圖片產生失敗:', err);
-          showToast('產生圖片發生錯誤，請稍後再試。', 'error');
-          printTemplate.classList.add('hidden');
-          downloadImgBtn.textContent = originalText;
-          downloadImgBtn.disabled = false;
-        });
-    }, 300);
+    try {
+      await addDoc(collection(db, 'laborForms'), {
+        payeeName: pName,
+        payeeId: pId,
+        address: pAddress,
+        birthDate: birthDateHidden.value,
+        nationality: pNationality,
+        phone: pPhone,
+        email: pEmail,
+        declareCategory: declareCategorySelect.value,
+        businessCategory: pBusinessCategory,
+        taskContent: pTask,
+        taskStartDate: sDate,
+        taskEndDate: eDate,
+        totalAmount: calc.amount,
+        taxAmount: calc.tax,
+        nhiAmount: calc.nhi,
+        netAmount: calc.net,
+        hasLaborUnion: calc.hasUnion,
+        paymentMethod: pm,
+        otherPaymentNote: otherNote,
+        bankName: bankNameVal,
+        accountName: accountNameVal,
+        accountNumber: accountNumberVal,
+        formImageData: dataUrl,
+        createdAt: serverTimestamp(),
+      });
+
+      localStorage.setItem(LAST_SUBMIT_KEY, Date.now().toString());
+
+      try {
+        const link = document.createElement('a');
+        link.download = dlFileName;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      } catch {
+        // 部分行動瀏覽器會阻擋非同步後的自動下載，使用者可透過下方預覽圖長按儲存
+      }
+
+      successModalBody.innerHTML = '';
+      const title = document.createElement('h3');
+      title.className = 'text-xl font-bold text-slate-900 mb-2';
+      title.textContent = '雲端上傳與產生成功';
+
+      const hint = document.createElement('p');
+      hint.className =
+        'text-sm text-amber-700 font-medium mb-4 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2';
+      hint.textContent = '若未自動下載，請「長按」或「右鍵」下方圖片儲存';
+
+      const previewWrap = document.createElement('div');
+      previewWrap.className =
+        'overflow-auto max-h-[55vh] border border-emerald-500 rounded-lg bg-white';
+      const img = document.createElement('img');
+      img.src = dataUrl;
+      img.alt = '勞務報酬單';
+      img.className = 'w-full h-auto';
+      previewWrap.appendChild(img);
+
+      const reloadBtn = document.createElement('button');
+      reloadBtn.type = 'button';
+      reloadBtn.className =
+        'mt-4 w-full min-h-[48px] px-4 py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors';
+      reloadBtn.textContent = '完成並重新填寫';
+      reloadBtn.addEventListener('click', () => window.location.reload());
+
+      successModalBody.append(title, hint, previewWrap, reloadBtn);
+      showToast('勞務報酬單已上傳至雲端資料庫', 'success');
+    } catch (err) {
+      console.error('Firebase 寫入失敗:', err);
+      showToast('雲端寫入發生錯誤，請檢查網路或稍後再試。', 'error');
+      downloadImgBtn.textContent = originalText;
+      downloadImgBtn.disabled = false;
+    }
   });
 });
