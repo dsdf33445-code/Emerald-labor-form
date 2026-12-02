@@ -19,6 +19,11 @@ interface LaborFormRecord {
   payeeId: string;
   address: string;
   taskContent: string;
+  taskStartDate: string;
+  taskEndDate: string;
+  taskDateObj: Date | null;
+  taskEndDateObj: Date | null;
+  taskYearNum: number | null;
   totalAmount: number;
   netAmount: number;
   formImageData?: string;
@@ -47,6 +52,7 @@ interface PersonRow {
 
 type AmountMode = 'net' | 'gross';
 type DashboardView = 'matrix' | 'detail';
+type SortOrder = 'desc' | 'asc';
 
 const PAGE_SIZE = 30;
 const DETAIL_PAGE_SIZE = 20;
@@ -84,6 +90,45 @@ function formatDateTime(date: Date | null): string {
   return `${y}/${m}/${d} ${hh}:${mm}`;
 }
 
+function parseIsoDate(value: string): Date | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const match = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/.exec(trimmed);
+  if (match) {
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+    const dt = new Date(year, month - 1, day);
+    if (!Number.isNaN(dt.getTime())) return dt;
+  }
+  const fallback = new Date(trimmed);
+  return Number.isNaN(fallback.getTime()) ? null : fallback;
+}
+
+function formatYmd(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}/${m}/${d}`;
+}
+
+function formatTaskDateRange(startObj: Date | null, endObj: Date | null): string {
+  if (startObj && endObj) {
+    const s = formatYmd(startObj);
+    const e = formatYmd(endObj);
+    if (s === e) return s;
+    if (startObj.getFullYear() === endObj.getFullYear()) {
+      const m = String(endObj.getMonth() + 1).padStart(2, '0');
+      const d = String(endObj.getDate()).padStart(2, '0');
+      return `${s} ~ ${m}/${d}`;
+    }
+    return `${s} ~ ${e}`;
+  }
+  if (startObj) return formatYmd(startObj);
+  if (endObj) return formatYmd(endObj);
+  return '未填寫';
+}
+
 function getRecordDate(raw: Record<string, unknown>): Date | null {
   const createdAt = raw.createdAt as Timestamp | undefined;
   if (createdAt && typeof createdAt.toDate === 'function') {
@@ -91,8 +136,7 @@ function getRecordDate(raw: Record<string, unknown>): Date | null {
   }
   const fallbackDate = (raw.taskEndDate || raw.taskStartDate) as string | undefined;
   if (fallbackDate) {
-    const parsed = new Date(fallbackDate);
-    if (!Number.isNaN(parsed.getTime())) return parsed;
+    return parseIsoDate(fallbackDate);
   }
   return null;
 }
@@ -144,6 +188,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Detail List Page DOM
   const detailSummaryLabel = document.getElementById('detailSummaryLabel') as HTMLElement;
+  const detailSortBtn = document.getElementById('detailSortBtn') as HTMLButtonElement;
+  const detailSortLabel = document.getElementById('detailSortLabel') as HTMLElement;
   const detailRefreshBtn = document.getElementById('detailRefreshBtn') as HTMLButtonElement;
   const detailYearFilter = document.getElementById('detailYearFilter') as HTMLSelectElement;
   const detailSearchInput = document.getElementById('detailSearchInput') as HTMLInputElement;
@@ -220,6 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentPage = 1;
   let detailSelectedYear = 'ALL';
   let detailSearchKeyword = '';
+  let detailSortOrder: SortOrder = 'desc';
   let detailFilteredRecords: LaborFormRecord[] = [];
   let detailCurrentPage = 1;
   let activeModalPersonKey: string | null = null;
@@ -366,14 +413,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     yearFilter.value = selectedYear;
 
-    // Also sync detail page year filter options
+    // Also sync detail page year filter options (include labor-date years)
+    const detailYearSet = new Set<number>(yearSet);
+    allRecords.forEach((r) => {
+      if (r.taskYearNum !== null) detailYearSet.add(r.taskYearNum);
+    });
+
     detailYearFilter.innerHTML = '';
     const detailAllOpt = document.createElement('option');
     detailAllOpt.value = 'ALL';
     detailAllOpt.textContent = '全部年度';
     detailYearFilter.appendChild(detailAllOpt);
 
-    Array.from(yearSet)
+    Array.from(detailYearSet)
       .sort((a, b) => b - a)
       .forEach((y) => {
         const opt = document.createElement('option');
@@ -382,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
         detailYearFilter.appendChild(opt);
       });
 
-    if (detailSelectedYear !== 'ALL' && !yearSet.has(Number(detailSelectedYear))) {
+    if (detailSelectedYear !== 'ALL' && !detailYearSet.has(Number(detailSelectedYear))) {
       detailSelectedYear = 'ALL';
     }
     detailYearFilter.value = detailSelectedYear;
@@ -424,7 +476,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // --- Detail List Filters & Pagination ---
+  // --- Detail List Filters, Sort & Pagination ---
+  detailSortBtn.addEventListener('click', () => {
+    detailSortOrder = detailSortOrder === 'desc' ? 'asc' : 'desc';
+    detailSortLabel.textContent =
+      detailSortOrder === 'desc' ? '勞務日期：由新到舊' : '勞務日期：由舊到新';
+    detailCurrentPage = 1;
+    renderDetailList();
+  });
+
   detailYearFilter.addEventListener('change', () => {
     detailSelectedYear = detailYearFilter.value;
     detailCurrentPage = 1;
@@ -770,22 +830,51 @@ document.addEventListener('DOMContentLoaded', () => {
     nextPageBtn.disabled = currentPage >= totalPages;
   }
 
-  // --- Detail List Page Rendering (提交時間、姓名、身分證字號、勞務內容、實際支付金額、報表圖檔、操作) ---
+  // --- Detail List Page Rendering (依勞務日期排序：勞務日期、姓名、身分證字號、勞務內容、實際支付金額、報表圖檔、操作) ---
+  function compareByTaskDate(a: LaborFormRecord, b: LaborFormRecord): number {
+    const dir = detailSortOrder === 'desc' ? -1 : 1;
+    const aStart = a.taskDateObj ? a.taskDateObj.getTime() : null;
+    const bStart = b.taskDateObj ? b.taskDateObj.getTime() : null;
+
+    if (aStart !== null && bStart === null) return -1;
+    if (aStart === null && bStart !== null) return 1;
+    if (aStart !== null && bStart !== null && aStart !== bStart) {
+      return (aStart - bStart) * dir;
+    }
+
+    const aEnd = a.taskEndDateObj ? a.taskEndDateObj.getTime() : aStart;
+    const bEnd = b.taskEndDateObj ? b.taskEndDateObj.getTime() : bStart;
+    if (aEnd !== null && bEnd !== null && aEnd !== bEnd) {
+      return (aEnd - bEnd) * dir;
+    }
+
+    const aCreated = a.dateObj ? a.dateObj.getTime() : 0;
+    const bCreated = b.dateObj ? b.dateObj.getTime() : 0;
+    return bCreated - aCreated;
+  }
+
   function renderDetailList(): void {
     const yearScoped =
       detailSelectedYear === 'ALL'
         ? allRecords
-        : allRecords.filter((r) => String(r.yearNum) === detailSelectedYear);
+        : allRecords.filter((r) => String(r.taskYearNum ?? r.yearNum) === detailSelectedYear);
 
-    detailFilteredRecords = !detailSearchKeyword
+    const matched = !detailSearchKeyword
       ? yearScoped
-      : yearScoped.filter(
-          (r) =>
+      : yearScoped.filter((r) => {
+          const rangeText = formatTaskDateRange(r.taskDateObj, r.taskEndDateObj).toLowerCase();
+          return (
             r.payeeName.toLowerCase().includes(detailSearchKeyword) ||
             r.payeeId.toLowerCase().includes(detailSearchKeyword) ||
             r.taskContent.toLowerCase().includes(detailSearchKeyword) ||
-            r.address.toLowerCase().includes(detailSearchKeyword)
-        );
+            r.address.toLowerCase().includes(detailSearchKeyword) ||
+            r.taskStartDate.toLowerCase().includes(detailSearchKeyword) ||
+            r.taskEndDate.toLowerCase().includes(detailSearchKeyword) ||
+            rangeText.includes(detailSearchKeyword)
+          );
+        });
+
+    detailFilteredRecords = [...matched].sort(compareByTaskDate);
 
     const netSum = detailFilteredRecords.reduce((acc, r) => acc + (r.netAmount || 0), 0);
     const yearText =
@@ -815,11 +904,17 @@ document.addEventListener('DOMContentLoaded', () => {
       .map((item) => {
         const hasImage = isSafeRasterImageDataUrl(item.formImageData);
         const taskText = item.taskContent.trim() || '—';
-        const timeStr = formatDateTime(item.dateObj);
+        const taskDateStr = formatTaskDateRange(item.taskDateObj, item.taskEndDateObj);
+        const submitTimeStr = formatDateTime(item.dateObj);
         return `
           <tr class="hover:bg-slate-50/90 transition-colors">
-            <td class="px-3 py-3 whitespace-nowrap text-center font-mono tabular-nums text-xs text-slate-600 border-r border-slate-200">
-              ${escapeHtml(timeStr)}
+            <td class="px-3 py-3 text-center font-mono tabular-nums border-r border-slate-200">
+              <div class="text-xs font-semibold ${item.taskDateObj ? 'text-slate-800' : 'text-slate-400'} whitespace-nowrap">
+                ${escapeHtml(taskDateStr)}
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5 whitespace-nowrap">
+                提交 ${escapeHtml(submitTimeStr)}
+              </div>
             </td>
             <td class="px-3 py-3 text-center font-semibold text-slate-900 border-r border-slate-200 truncate" title="${escapeHtml(item.payeeName || '未命名')}">
               ${escapeHtml(item.payeeName || '未命名')}
@@ -856,7 +951,8 @@ document.addEventListener('DOMContentLoaded', () => {
       .map((item) => {
         const hasImage = isSafeRasterImageDataUrl(item.formImageData);
         const taskText = item.taskContent.trim() || '未填寫勞務內容';
-        const timeStr = formatDateTime(item.dateObj);
+        const taskDateStr = formatTaskDateRange(item.taskDateObj, item.taskEndDateObj);
+        const submitTimeStr = formatDateTime(item.dateObj);
         return `
           <article class="p-4 bg-white space-y-2.5">
             <div class="flex items-start justify-between gap-3">
@@ -865,7 +961,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="text-xs text-slate-500 font-mono tabular-nums mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span>${escapeHtml(item.payeeId || '無身分證字號')}</span>
                   <span aria-hidden="true">·</span>
-                  <span>${escapeHtml(timeStr)}</span>
+                  <span class="font-semibold text-slate-700">勞務 ${escapeHtml(taskDateStr)}</span>
+                </div>
+                <div class="text-[11px] text-slate-400 font-mono tabular-nums mt-0.5">
+                  提交 ${escapeHtml(submitTimeStr)}
                 </div>
               </div>
               <div class="text-right shrink-0">
@@ -1242,6 +1341,11 @@ document.addEventListener('DOMContentLoaded', () => {
       querySnapshot.forEach((docSnap) => {
         const raw = docSnap.data() as Record<string, unknown>;
         const dateObj = getRecordDate(raw);
+        const taskStartDate = String(raw.taskStartDate ?? '').trim();
+        const taskEndDate = String(raw.taskEndDate ?? '').trim();
+        const parsedStart = parseIsoDate(taskStartDate);
+        const parsedEnd = parseIsoDate(taskEndDate);
+        const taskDateObj = parsedStart ?? parsedEnd;
 
         const rec: LaborFormRecord = {
           id: docSnap.id,
@@ -1249,6 +1353,11 @@ document.addEventListener('DOMContentLoaded', () => {
           payeeId: String(raw.payeeId ?? ''),
           address: String(raw.address ?? ''),
           taskContent: String(raw.taskContent ?? ''),
+          taskStartDate,
+          taskEndDate,
+          taskDateObj,
+          taskEndDateObj: parsedEnd,
+          taskYearNum: taskDateObj ? taskDateObj.getFullYear() : null,
           totalAmount: Number(raw.totalAmount ?? raw.netAmount ?? 0),
           netAmount: Number(raw.netAmount ?? 0),
           formImageData: raw.formImageData ? String(raw.formImageData) : undefined,

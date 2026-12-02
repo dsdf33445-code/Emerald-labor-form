@@ -267,6 +267,12 @@
               <p id="detailSummaryLabel" class="text-xs text-slate-500 mt-0.5 font-mono tabular-nums">載入中...</p>
             </div>
             <div class="flex items-center gap-2">
+              <button type="button" id="detailSortBtn" class="min-h-[38px] px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+                </svg>
+                <span id="detailSortLabel">勞務日期：由新到舊</span>
+              </button>
               <button type="button" id="detailRefreshBtn" class="min-h-[38px] px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap">
                 重新整理
               </button>
@@ -286,7 +292,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
-              <input type="search" id="detailSearchInput" placeholder="搜尋姓名、身分證字號或勞務內容..." class="pl-9 w-full min-h-[44px] border border-slate-300 rounded-lg py-2 px-3 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
+              <input type="search" id="detailSearchInput" placeholder="搜尋姓名、身分證字號、勞務內容或日期..." class="pl-9 w-full min-h-[44px] border border-slate-300 rounded-lg py-2 px-3 text-base sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
             </div>
             <div class="hidden lg:flex lg:col-span-3 items-center justify-end">
               <button type="button" id="detailClearSearchBtn" class="hidden min-h-[40px] px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors whitespace-nowrap">
@@ -300,17 +306,17 @@
         <div class="hidden md:block w-full">
           <table class="w-full table-fixed border-collapse">
             <colgroup>
-              <col class="w-[14%]" />
+              <col class="w-[15%]" />
               <col class="w-[10%]" />
               <col class="w-[12%]" />
-              <col class="w-[33%]" />
+              <col class="w-[32%]" />
               <col class="w-[11%]" />
               <col class="w-[11%]" />
               <col class="w-[9%]" />
             </colgroup>
             <thead>
               <tr class="bg-slate-100/90 text-slate-700 text-xs font-semibold border-b border-slate-300 text-center">
-                <th class="px-3 py-3 whitespace-nowrap text-center border-r border-slate-200">提交時間</th>
+                <th class="px-3 py-3 whitespace-nowrap text-center border-r border-slate-200">勞務日期</th>
                 <th class="px-3 py-3 whitespace-nowrap text-center border-r border-slate-200">姓名</th>
                 <th class="px-3 py-3 whitespace-nowrap text-center border-r border-slate-200">身分證字號</th>
                 <th class="px-3 py-3 whitespace-nowrap text-center border-r border-slate-200">勞務內容</th>
